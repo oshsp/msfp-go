@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- A reading whose wanted libraries changed while it ran (`SetWants`) keeps
+  nothing of what it read and is followed by another: it wrote its old
+  libraries back as read, so a library unticked meanwhile came back
+  until the next reading.
+
 ## v0.14.2 (2026-12-11): a leave pushed before its links end
 
 ### Fixed

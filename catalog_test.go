@@ -747,3 +747,44 @@ func TestOffersAndALibraryRemoved(t *testing.T) {
 		t.Errorf("a library offered to nobody: %v", err)
 	}
 }
+
+// A library no longer wanted while a reading of it is under way: the
+// reading, of libraries no longer those wanted, keeps nothing of them
+// in the record (a host showing what the last reading read would show
+// the library again, its titles back, until the next reading).
+func TestWantsChangedDuringReading(t *testing.T) {
+	ctx := context.Background()
+	h := newFakeHost()
+	h.film("films", "movie/tmdb/1", "en")
+	h.film("films", "movie/tmdb/2", "en")
+	s := newSharing(t, h, msfp.Config{}, msfp.Config{})
+	hold, entered := make(chan struct{}), make(chan struct{})
+	h.mu.Lock()
+	h.titlesHold, h.titlesEntered = hold, entered
+	h.mu.Unlock()
+	h.remove("movie/tmdb/2")
+	s.a.eng.CatalogChanged()
+	<-entered // A's answers wait for it: B's reading below is under way
+	read := make(chan error, 1)
+	go func() {
+		_, err := s.b.eng.ReadNow(ctx, s.onB.ID)
+		read <- err
+	}()
+	time.Sleep(100 * time.Millisecond)
+	if err := s.b.eng.SetWants(ctx, s.onB.ID, nil); err != nil {
+		t.Fatal(err)
+	}
+	close(hold)
+	if err := <-read; err != nil {
+		t.Fatal(err)
+	}
+	var rec *msfp.PeerRecord
+	s.b.store.Read(ctx, func(tx msfp.Tx) error {
+		var err error
+		rec, err = tx.Peer(s.onB.ID)
+		return err
+	})
+	if rec == nil || len(rec.CatalogRead.Wants) != 0 || rec.CatalogRead.Seq != 0 {
+		t.Fatalf("B's last reading after its wants changed during it: %+v", rec.CatalogRead)
+	}
+}

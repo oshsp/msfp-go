@@ -647,10 +647,23 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 		}
 		after = *ans.Next
 	}
+	stale := false
 	err = e.cfg.Store.Update(ctx, func(tx Tx) error {
 		q, err := tx.Peer(id)
 		if err != nil || q == nil {
 			return cmp.Or[error](err, ErrNotFound)
+		}
+		if !slices.Equal(wantedIDs(q), wantedIDs(p)) {
+			// What it wants changed while it was read (SetWants): this
+			// reading's libraries aren't those wanted now, and are kept
+			// of nothing; the next one reads those.
+			stale = true
+			if staging {
+				if err := tx.(ReadingTx).DropStaged(id); err != nil {
+					return err
+				}
+			}
+			return tx.PutPeer(*q)
 		}
 		switch {
 		case !changes && staging:
@@ -671,6 +684,11 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 		q.CatalogRead = CatalogRead{Seq: seq, Wants: libs}
 		return tx.PutPeer(*q)
 	})
+	if err == nil && stale {
+		staged = false
+		e.readSoon(id)
+		return 0, nil
+	}
 	if err == nil {
 		staged = false
 		if !changes {
@@ -678,6 +696,18 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 		}
 	}
 	return kept, err
+}
+
+// wantedIDs are the IDs of the libraries a peer's record wants.
+func wantedIDs(p *PeerRecord) []string {
+	var ids []string
+	for _, w := range p.Wants {
+		if w.Wanted {
+			ids = append(ids, w.ID)
+		}
+	}
+	slices.Sort(ids)
+	return ids
 }
 
 // pageCall asks for a page; asked to wait a moment (a signed 429 or 503
