@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.14.3 (2026-12-22): a reading that outlived its wants
 
 ### Fixed
 - A reading whose wanted libraries changed while it ran (`SetWants`) keeps
