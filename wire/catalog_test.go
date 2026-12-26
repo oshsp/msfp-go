@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// The catalog's cases of MSFP Media's listing.json (msfp-media's
+// The catalog's cases of OMLP's listing.json (omlp's
 // vectors/v0): titlePages, opaqueKeyParts and localImages.
 
 func TestCatalogPages(t *testing.T) {
@@ -237,7 +237,7 @@ func TestLanguageValidTag(t *testing.T) {
 	}
 }
 
-// openTokens and openMediaTypes of base.json (MSFP Media base 3).
+// openTokens and openMediaTypes of base.json (OMLP base 3).
 func TestOpenTokens(t *testing.T) {
 	type valued struct {
 		Text  string `json:"text"`

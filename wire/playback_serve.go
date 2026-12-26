@@ -6,12 +6,12 @@ import (
 	"strings"
 )
 
-// What an owning server serves for a play (MSFP Media playing 2.2,
+// What an owning server serves for a play (OMLP playing 2.2,
 // 2.6 and 2.7): the copy and the audio the request names, else the
 // first copy and the file's default audio, and what it makes of that
 // copy for the delivery asked, or its refusal.
 
-// PickCopy is the copy a play plays (MSFP Media playing 2.6): the one
+// PickCopy is the copy a play plays (OMLP playing 2.6): the one
 // versionID names, else the first, the owning server's preferred; -1
 // when there are none (404).
 func PickCopy(copies []Copy, versionID string) int {
@@ -24,7 +24,7 @@ func PickCopy(copies []Copy, versionID string) int {
 	return 0
 }
 
-// DefaultAudio is the audio a play plays of a copy (MSFP Media playing
+// DefaultAudio is the audio a play plays of a copy (OMLP playing
 // 2.6): the track track names, when the copy has it; else the file's
 // default audio, the track it marks default, else its first. "" for a
 // copy without audio.
@@ -41,7 +41,7 @@ func DefaultAudio(audio []CopyAudio, track string) string {
 	return ""
 }
 
-// Encoders are what an owning server's transcoder makes (MSFP Media playing
+// Encoders are what an owning server's transcoder makes (OMLP playing
 // 2.7): the codecs it encodes (registry tokens; nil: the
 // baseline's only, h264 and aac), the ranges it makes (nil: sdr only),
 // and the codecs each segment format carries, by subtype (mp2t, mp4;
@@ -86,7 +86,7 @@ func (e Encoders) Carries(sub string, codecs ...string) bool {
 // codecs the owning server doesn't encode (the video codec only for a
 // copy with video, video): nil when it encodes them, or they are copy.
 // Serve checks it; for a queue entry's own transcode, a codec not made
-// refuses the request as the request's own would (MSFP Media music 5.2).
+// refuses the request as the request's own would (OMLP music 5.2).
 func (e Encoders) CheckCodecs(t TranscodeTargets, video bool) error {
 	switch {
 	case video && t.VideoCodec != CodecCopy && t.VideoCodec != "" && !e.video(t.VideoCodec):
@@ -97,7 +97,7 @@ func (e Encoders) CheckCodecs(t TranscodeTargets, video bool) error {
 	return nil
 }
 
-// Served is what an owning server makes of a copy for a play (MSFP Media playing
+// Served is what an owning server makes of a copy for a play (OMLP playing
 // 2.7): the method; what it serves of the video (none for a copy
 // with no video) and of the audio, CodecCopy for a stream left
 // unchanged, else the codec it becomes; for a transcode, its targets
@@ -117,7 +117,7 @@ type Served struct {
 }
 
 // InBaselineVideo says whether a picture is within the baseline
-// (MSFP Media playing 2.7): H.264 at most High profile and level 4.1
+// (OMLP playing 2.7): H.264 at most High profile and level 4.1
 // (codecs avc1 or avc3), 8-bit 4:2:0, progressive, SDR in BT.709 (H.273
 // primaries, transfer and matrix 1). A fact the copy doesn't state isn't
 // known to be within.
@@ -143,14 +143,14 @@ func avcWithin(codecs string) bool {
 	return (profile == 66 || profile == 77 || profile == 100) && level >= 10 && level <= 41
 }
 
-// InBaselineAudio says whether a track is within the baseline (MSFP Media playing
+// InBaselineAudio says whether a track is within the baseline (OMLP playing
 // 2.7): AAC-LC (mp4a.40.2), at most 2 channels, at most 48 kHz.
 func InBaselineAudio(a CopyAudio) bool {
 	return a.Codec == BaselineAudio && a.Codecs == "mp4a.40.2" && a.Channels >= 1 && a.Channels <= 2 &&
 		a.SampleRate >= 1 && a.SampleRate <= 48000
 }
 
-// Serve is step 7 of MSFP Media playing 2.2 for the copy c and its
+// Serve is step 7 of OMLP playing 2.2 for the copy c and its
 // audio track audio (DefaultAudio): what the source makes, or the
 // refusals the language names. 409 delivery-refused, the delivery as
 // such: a delivery not of the list; file of a copy of several parts
@@ -316,7 +316,7 @@ func Serve(r PlayRequest, c Copy, audio string, capKbps int, enc Encoders) (Serv
 // overCap says whether a play's copy is above capKbps (0 for none): its
 // overall rate, Size × 8 / DurationMs kbit/s, above it. A DurationMs of
 // 0 is an unknown duration, so an unknown rate, never within a cap
-// (MSFP Media video 3.2, playing 2.2 step 7).
+// (OMLP video 3.2, playing 2.2 step 7).
 func overCap(r PlayRequest, c Copy, capKbps int) bool {
 	return (r.Purpose == PurposePlay || r.Purpose == "") && capKbps > 0 &&
 		(c.DurationMs <= 0 || c.Size*8 > int64(capKbps)*c.DurationMs)

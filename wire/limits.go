@@ -5,9 +5,9 @@ import (
 	"time"
 )
 
-// The limits a libraries answer sends (MSFP playback section 5, MSFP Media music
+// The limits a libraries answer sends (MSFP playback section 5, OMLP music
 // 5.1): what a caller keeps of them, and how an owning server
-// counts a play against them (MSFP Media playing 2.2 and 6, MSFP playback sections 6 and 8).
+// counts a play against them (OMLP playing 2.2 and 6, MSFP playback sections 6 and 8).
 
 // Limits is the limits object: playbacks of purpose play at once, of
 // them transcoded, a bitrate cap (0: none); downloads at once, a day,
@@ -88,7 +88,7 @@ type KeptLimits struct {
 }
 
 // OffersDownloads says whether the caller shows Download for the peer's
-// titles: downloads above 0 (MSFP Media playing 6).
+// titles: downloads above 0 (OMLP playing 6).
 func (k KeptLimits) OffersDownloads() bool { return k.Downloads > 0 }
 
 // OffersScans says whether the caller asks the peer for scans:
@@ -160,7 +160,7 @@ type LimitUse struct {
 }
 
 // Without is the use with a live playback of purpose counted as ended:
-// the one a play replaces (MSFP Media playing 2.2, step 8; MSFP playback
+// the one a play replaces (OMLP playing 2.2, step 8; MSFP playback
 // section 6). A play frees its stream, and when it holds one
 // (transcode) its transcode, the pairing's and the server's; a download
 // frees a download, never the day's count; a scan frees nothing.
@@ -183,7 +183,7 @@ func (u LimitUse) Without(purpose string, transcode bool) LimitUse {
 
 func streamLimit(why string) error { return &PlayRefusal{409, ProblemStreamLimit, why} }
 
-// Open is step 2 of MSFP Media playing 2.2: a 409 stream-limit-reached when
+// Open is step 2 of OMLP playing 2.2: a 409 stream-limit-reached when
 // the limit of the purpose is 0 (streams for play, downloads for
 // download, scansPerDay for scan).
 func (l Limits) Open(purpose string) error {
@@ -198,7 +198,7 @@ func (l Limits) Open(purpose string) error {
 	return nil
 }
 
-// Room is step 5 of MSFP Media playing 2.2: a 409 stream-limit-reached when
+// Room is step 5 of OMLP playing 2.2: a 409 stream-limit-reached when
 // the limits of the purpose are used: for play, the streams all in use;
 // for download, the downloads all in use or downloadsPerDay reached (0:
 // no daily cap); for scan, scansPerDay reached. A download or a scan
@@ -224,7 +224,7 @@ func (l Limits) Room(purpose string, u LimitUse) error {
 	return nil
 }
 
-// TranscodeRoom is the transcode a playback that converts needs (MSFP Media playing
+// TranscodeRoom is the transcode a playback that converts needs (OMLP playing
 // 2.6 and 6): for a play, one of the pairing's transcodes and
 // one of the server's budget; for a download, one of the server's budget
 // only. A 503 server-busy without.
@@ -238,7 +238,7 @@ func (l Limits) TranscodeRoom(purpose string, u LimitUse) error {
 	return nil
 }
 
-// The interval of progress (MSFP Media playing 3): the source's, given
+// The interval of progress (OMLP playing 3): the source's, given
 // by play's answer in progressSeconds, 45 to 120 seconds, 60 when absent.
 const (
 	MinProgressSeconds     = 45
@@ -257,12 +257,12 @@ func ProgressInterval(progressSeconds int) time.Duration {
 }
 
 // IdleLimit is the idle limit of a playback whose answer gave
-// progressSeconds (MSFP Media playing 3 and 5): twice its interval. A
+// progressSeconds (OMLP playing 3 and 5): twice its interval. A
 // play or a scan with neither a progress nor a media request for that
 // long ends; never a download.
 func IdleLimit(progressSeconds int) time.Duration { return 2 * ProgressInterval(progressSeconds) }
 
-// The lives of playbacks (MSFP Media playing 5 and 6, MSFP playback
+// The lives of playbacks (OMLP playing 5 and 6, MSFP playback
 // section 8).
 const (
 	// IdleEnd is the idle limit at the default interval, 2 minutes

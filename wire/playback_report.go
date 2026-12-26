@@ -5,7 +5,7 @@ import (
 	"time"
 )
 
-// progress and stop (MSFP Media playing 3, 4, 5 and 6, MSFP Media music
+// progress and stop (OMLP playing 3, 4, 5 and 6, OMLP music
 // 5.2): how an owning server reads them, and what they do to the
 // playback they name.
 
@@ -15,7 +15,7 @@ const (
 	CallStop     = "stop"
 )
 
-// The bounds of a report's at (MSFP Media playing 3), around the owning
+// The bounds of a report's at (OMLP playing 3), around the owning
 // server's clock.
 const (
 	AtBefore = 30 * 24 * time.Hour
@@ -35,7 +35,7 @@ type Report struct {
 	// Title is the track playing, of a music queue, when TitleSaid.
 	Title     string
 	TitleSaid bool
-	// Paused: progress said the viewer has paused (MSFP Media playing
+	// Paused: progress said the viewer has paused (OMLP playing
 	// 3); false, playing. Every report counts toward the idle limit,
 	// paused or not.
 	Paused bool
@@ -82,7 +82,7 @@ func ReadReport(call string, body []byte, now time.Time) (Report, error) {
 	if r.Title, r.TitleSaid, err = o.text("title"); err != nil {
 		return r, err
 	}
-	if r.TitleSaid && r.Title == "" { // a malformed body, before the playback's state (MSFP Media playing 3)
+	if r.TitleSaid && r.Title == "" { // a malformed body, before the playback's state (OMLP playing 3)
 		return r, badPlay("title is empty")
 	}
 	if call == CallProgress {
@@ -93,7 +93,7 @@ func ReadReport(call string, body []byte, now time.Time) (Report, error) {
 	return r, nil
 }
 
-// The states of a playback on the owning server (MSFP Media playing 5);
+// The states of a playback on the owning server (OMLP playing 5);
 // any other is a playback of another pairing, or one never given.
 const (
 	StateStarted = "started"
@@ -141,7 +141,7 @@ type ReportOutcome struct {
 func (s PlaybackState) Live() bool { return s.State == StateStarted || s.State == StateActive }
 
 // Apply is what report r (of call, read by ReadReport) does to s at now
-// (MSFP Media playing 3, 4, 5 and 6). A playback of another pairing, or
+// (OMLP playing 3, 4, 5 and 6). A playback of another pairing, or
 // unknown: 410 playback-stopped to progress, unchanged to stop. A title
 // neither the playback's nor of its queue: 400. An ended playback: 410 to
 // progress, unchanged to stop, except a download's late report with at,

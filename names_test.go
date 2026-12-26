@@ -10,7 +10,7 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// The names an owning server serves under a ticket (MSFP Media's
+// The names an owning server serves under a ticket (OMLP's
 // fetching.json names, fetching 1 and 4.2, and MSFP's media.json names,
 // the scan ticket of MSFP media 4.2): exactly those its answer opened,
 // 404 past the counts.
@@ -80,7 +80,7 @@ func TestServedNames(t *testing.T) {
 }
 
 // The master playlist's attributes the copy's facts tell, filled when
-// the host leaves them out (MSFP Media fetching 3.1).
+// the host leaves them out (OMLP fetching 3.1).
 func TestMasterAttributes(t *testing.T) {
 	pq, one := 16, 1
 	c := wire.Copy{DurationMs: 1000, Size: 1000,

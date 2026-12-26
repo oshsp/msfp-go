@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// MSFP Media's additions to playing: progressSeconds, paused, replaces,
+// OMLP's additions to playing: progressSeconds, paused, replaces,
 // the capability list as MSFP refuses it and as a player's carrier reads
 // it.
 
@@ -168,7 +168,7 @@ func TestProblemsAndMeaning(t *testing.T) {
 		{409, "something-new", true, MeansBusy}, {409, "", true, MeansBusy}, {410, "x", false, MeansStopped},
 		{400, "x", false, MeansBadAsk}, {429, "", false, MeansBusy}, {503, ProblemUnreachable, true, MeansBusy},
 		{500, "", false, MeansBusy}, {404, ProblemNotSupported, true, MeansOther}, {418, "", true, MeansOther},
-		// On play, a 500 is read as not playable (MSFP Media base 4,
+		// On play, a 500 is read as not playable (OMLP base 4,
 		// playing 2.5); elsewhere, temporary.
 		{500, ProblemInternal, true, MeansNotPlayable}, {500, "", true, MeansNotPlayable},
 		{500, ProblemInternal, false, MeansBusy},
@@ -287,16 +287,16 @@ func TestTitleFilterPasses(t *testing.T) {
 	}
 }
 
-func TestDiscoveryMSFPMedia(t *testing.T) {
-	d, err := ReadDiscovery([]byte(`{"core":[0],"msfpMedia":[0,"x",1,1]}`))
-	if err != nil || !slices.Equal(d.MSFPMedia, []int{0, 1}) {
+func TestDiscoveryOMLP(t *testing.T) {
+	d, err := ReadDiscovery([]byte(`{"core":[0],"omlp":[0,"x",1,1]}`))
+	if err != nil || !slices.Equal(d.OMLP, []int{0, 1}) {
 		t.Errorf("%+v %v", d, err)
 	}
-	if d, err := ReadDiscovery([]byte(`{"core":[0]}`)); err != nil || d.MSFPMedia != nil {
+	if d, err := ReadDiscovery([]byte(`{"core":[0]}`)); err != nil || d.OMLP != nil {
 		t.Errorf("absent: %+v %v", d, err)
 	}
-	if _, err := ReadDiscovery([]byte(`{"msfpMedia":0}`)); err == nil {
-		t.Error("msfpMedia not an array: kept")
+	if _, err := ReadDiscovery([]byte(`{"omlp":0}`)); err == nil {
+		t.Error("omlp not an array: kept")
 	}
 }
 

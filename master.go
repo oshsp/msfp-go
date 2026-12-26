@@ -9,7 +9,7 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// The master playlist's attributes (MSFP Media fetching 3.1, MSFP Media playing
+// The master playlist's attributes (OMLP fetching 3.1, OMLP playing
 // 2.7): each #EXT-X-STREAM-INF carries BANDWIDTH, CODECS and,
 // for video, RESOLUTION; VIDEO-RANGE (PQ or HLG) when the picture served
 // is PQ or HLG; SUPPLEMENTAL-CODECS when Dolby Vision is kept; an E-AC-3
@@ -73,7 +73,7 @@ func masterAttributes(playlist []byte, f servedFacts) ([]byte, []string) {
 	if audioCodecs != "" {
 		codecs = append(codecs, audioCodecs)
 	}
-	// A copy with no audio track has its video alone (MSFP Media playing 2.7).
+	// A copy with no audio track has its video alone (OMLP playing 2.7).
 	codecsKnown := (v == nil || videoCodecs != "") && (track == nil || audioCodecs != "") && len(codecs) > 0
 	rangeKept := v != nil && (videoCopied || f.served.Transcode != nil && f.served.Transcode.Range == wire.RangeKeep)
 	videoRange := ""

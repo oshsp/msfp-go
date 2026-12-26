@@ -18,7 +18,7 @@ import (
 // A play that replaces a live playback of the same peer counts as it:
 // with one stream, the new one starts; the old one ends at once, on both
 // sides; a replaces that names no live playback of the caller is ignored,
-// and a malformed one refused (MSFP Media playing 2.2 and 2.3).
+// and a malformed one refused (OMLP playing 2.2 and 2.3).
 func TestReplaces(t *testing.T) {
 	ctx := context.Background()
 	h := filmHost()
@@ -86,7 +86,7 @@ func TestReplaces(t *testing.T) {
 	}
 }
 
-// progress's paused is a boolean (MSFP Media playing 3): the host hears
+// progress's paused is a boolean (OMLP playing 3): the host hears
 // it; another type is refused.
 func TestProgressPaused(t *testing.T) {
 	ctx := context.Background()
@@ -119,7 +119,7 @@ func TestProgressPaused(t *testing.T) {
 
 // titles: libraries absent lists every library offered; kind and under
 // list only the titles that pass; under always answers the whole list
-// (MSFP Media listing 3 and 3.6).
+// (OMLP listing 3 and 3.6).
 func TestTitlesFilters(t *testing.T) {
 	ctx := context.Background()
 	h := newFakeHost()
@@ -218,15 +218,15 @@ func TestTitlesFilters(t *testing.T) {
 
 func itoa(n int64) string { b, _ := json.Marshal(n); return string(b) }
 
-// The discovery document names the MSFP Media versions its parts carry
+// The discovery document names the OMLP versions its parts carry
 // (MSFP core section 11).
-func TestDiscoveryMSFPMedia(t *testing.T) {
+func TestDiscoveryOMLP(t *testing.T) {
 	sv := newServer(t, msfp.Config{Discovery: true})
 	rec := httptest.NewRecorder()
 	sv.eng.DiscoveryHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, wire.DiscoveryPath, nil))
 	body := rec.Body.Bytes()
 	d, err := wire.ReadDiscovery(body)
-	if err != nil || !slices.Equal(d.MSFPMedia, []int{0}) {
+	if err != nil || !slices.Equal(d.OMLP, []int{0}) {
 		t.Errorf("%s: %+v %v", body, d, err)
 	}
 }

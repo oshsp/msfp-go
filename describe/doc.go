@@ -1,5 +1,5 @@
 // Package describe turns a media file into an MSFP copy (wire.Copy), as
-// a Go host needs it to list its files in its catalog (MSFP Media video
+// a Go host needs it to list its files in its catalog (OMLP video
 // 3.2 to 3.6; the registry; the implementers' notes, "Facts from
 // a media server"), with ffprobe:
 //

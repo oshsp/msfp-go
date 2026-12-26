@@ -17,16 +17,16 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// The catalog, on the owning side (MSFP Media listing 2 and 3, MSFP catalog sections 2 and 3): what
+// The catalog, on the owning side (OMLP listing 2 and 3, MSFP catalog sections 2 and 3): what
 // this server offers each peer, the libraries and titles calls, and the
 // change log of its own titles, kept by the host (ChangeLog) or by the
 // engine from snapshots (OwnLogTx).
 
-// titlesPage is how many keys a titles page holds at most (MSFP Media listing
+// titlesPage is how many keys a titles page holds at most (OMLP listing
 // 3.1).
 const titlesPage = 5000
 
-// changesKept is how long the engine keeps its own change log (MSFP Media listing
+// changesKept is how long the engine keeps its own change log (OMLP listing
 // 3.2: at least 30 days).
 const changesKept = 30 * 24 * time.Hour
 
@@ -67,7 +67,7 @@ func (e *Engine) hostLibraries(ctx context.Context) ([]Library, error) {
 }
 
 // publicIDs gives each host library its public ID, made when it is first
-// offered: 96 random bits, never reused (MSFP Media listing 2.1).
+// offered: 96 random bits, never reused (OMLP listing 2.1).
 func (e *Engine) publicIDs(tx Tx, hostIDs []string) (map[string]string, error) {
 	ids, err := tx.LibraryIDs()
 	if err != nil {
@@ -110,7 +110,7 @@ func (e *Engine) Offers(ctx context.Context, peer string) ([]Library, error) {
 // SetOffers sets the host libraries offered to a paired peer (IDs that
 // aren't the host's are left out). The peer's next reading is a whole
 // one, and its playbacks from libraries no longer offered end at once
-// (MSFP Media playing 5). Errors: ErrNotFound, ErrNotPaired.
+// (OMLP playing 5). Errors: ErrNotFound, ErrNotPaired.
 func (e *Engine) SetOffers(ctx context.Context, peer string, libraries []string) error {
 	ours, err := e.hostLibraries(ctx)
 	if err != nil {
@@ -195,7 +195,7 @@ func (e *Engine) SetLocal(ctx context.Context, peer string, on bool) error {
 }
 
 // OpaqueKeyPart is an opaque part of a title key the host may use for
-// one of its titles (MSFP Media listing 4.2): the identifier of a local
+// one of its titles (OMLP listing 4.2): the identifier of a local
 // title, or an extra's part after x/, made from the host's own
 // identifier of it (its media server's item ID, say) as a keyed MAC
 // under this server's IDs secret: 22 characters of base64url, stable as
@@ -330,7 +330,7 @@ func (e *Engine) sawSeq(seq int64) {
 // offersSeq is the change number from which a peer's readings know of a
 // change of what it sees (its offers, the parts on), set as its
 // OffersSeq inside the change's transaction: changes are answered only
-// since it, or later (MSFP Media listing 3.2). With the engine's own
+// since it, or later (OMLP listing 3.2). With the engine's own
 // log, a number of its own; with the host's, one above every number
 // given out, and above the host's now (mark, read before the
 // transaction): until the host's log moves past it, readings are whole.
@@ -497,7 +497,7 @@ type libraryWire struct {
 	Name string `json:"name"`
 }
 
-// limitsWire is a limits object as sent (MSFP playback section 5, MSFP Media music
+// limitsWire is a limits object as sent (MSFP playback section 5, OMLP music
 // 5.1).
 type limitsWire struct {
 	Streams         int  `json:"streams"`
@@ -523,7 +523,7 @@ func limitsOut(l Limits, music bool) *limitsWire {
 	return w
 }
 
-// titlesRequest is a titles request as this server sends it (MSFP Media
+// titlesRequest is a titles request as this server sends it (OMLP
 // listing 3): always the libraries it wants, no filter.
 type titlesRequest struct {
 	Libraries *[]string `json:"libraries"`
@@ -545,7 +545,7 @@ type titlesAnswer struct {
 // libraries it asks for (all those offered to it, when it names none),
 // of those offered to it, of the content parts on between the two, that
 // pass its filters: the whole list, or what changed since its last
-// reading (MSFP Media listing 3, MSFP Media listing 3).
+// reading (OMLP listing 3, OMLP listing 3).
 func (e *Engine) titles(req *request) response {
 	p := req.peer
 	if p == nil || p.State != Paired {
@@ -593,7 +593,7 @@ func (e *Engine) titles(req *request) response {
 	}
 	out.Seq = seq
 	if len(libs) == 0 || in.Filter.Kind != "" && !wire.KnownKind(in.Filter.Kind) {
-		// A kind of no content part lists nothing (MSFP Media listing 3.6).
+		// A kind of no content part lists nothing (OMLP listing 3.6).
 		return answer(out)
 	}
 	s := &sender{e: e, ctx: ctx, p: p, libs: libs, local: localOffered(p), pub: byPublic, parents: map[string]string{},
@@ -637,7 +637,7 @@ type sender struct {
 	pub     map[string]string
 	parents map[string]string
 	albums  map[string]*MusicTitle // the host's, by key, as tracks name them: nil for none
-	filter  wire.TitleFilter       // the request's (MSFP Media listing 3.6)
+	filter  wire.TitleFilter       // the request's (OMLP listing 3.6)
 }
 
 // passes says whether a host's title passes the request's filters.
@@ -676,7 +676,7 @@ func (s *sender) album(key string) *MusicTitle {
 }
 
 // wholePage fills a whole-list page: the titles after after that pass
-// the request's filters, up to 5,000 and 3 MiB of answer (MSFP Media
+// the request's filters, up to 5,000 and 3 MiB of answer (OMLP
 // listing 3.1), next set whenever a title remains after the page. Titles
 // the peer can't be sent are skipped, and the host asked for more. Under
 // a video title, only the keys of its film or series are looked at
@@ -793,7 +793,7 @@ func (s *sender) changesPage(in wire.TitlesRequest, out *titlesAnswer, sent *[]s
 			gone = append(gone, key)
 		}
 	}
-	// A title's extras go with it (MSFP Media listing 3.5), whether the
+	// A title's extras go with it (OMLP listing 3.5), whether the
 	// host still lists them or not.
 	for _, k := range slices.Clone(gone) {
 		extras, err := s.extrasOf(k)
@@ -808,14 +808,14 @@ func (s *sender) changesPage(in wire.TitlesRequest, out *titlesAnswer, sent *[]s
 	}
 	entries = slices.DeleteFunc(entries, func(en entry) bool { return slices.Contains(gone, en.key) })
 	if s.filter.Kind != "" {
-		// Changes of the titles of that kind only (MSFP Media listing
+		// Changes of the titles of that kind only (OMLP listing
 		// 3.6): a key names its kind, so gone ones are told apart too.
 		gone = slices.DeleteFunc(gone, func(k string) bool {
 			tk, ok := wire.ParseKey(k)
 			return !ok || tk.Kind != s.filter.Kind
 		})
 	}
-	// gone names only titles the peer was told of (MSFP Media listing
+	// gone names only titles the peer was told of (OMLP listing
 	// 3.2), else it would learn of titles it never could see.
 	if len(gone) > 0 {
 		err := e.cfg.Store.Read(s.ctx, func(tx Tx) error {
@@ -876,9 +876,9 @@ func overlaps(a, b []string) bool {
 // host's bug), of a content part off with the peer, in none of the
 // libraries asked, local while its libraries share no local titles with
 // the peer (MSFP catalog section 5), an extra whose title isn't sent in
-// the same library (MSFP Media listing 3.5), or left with nothing a
+// the same library (OMLP listing 3.5), or left with nothing a
 // receiver would keep. Its library is the one asked whose public ID
-// comes first in byte order (MSFP Media listing 3).
+// comes first in byte order (OMLP listing 3).
 func (s *sender) title(t Title) (json.RawMessage, bool, error) {
 	e, c := s.e, t.Common()
 	k, ok := wire.ParseKey(c.Key)
@@ -964,7 +964,7 @@ func (s *sender) parentLibrary(key string) (string, error) {
 }
 
 // extrasOf are the keys of the extras the host lists under a film, a
-// series or a season (MSFP Media video 4.6); none for another key.
+// series or a season (OMLP video 4.6); none for another key.
 func (s *sender) extrasOf(key string) ([]string, error) {
 	k, ok := wire.ParseVideoKey(key)
 	if !ok || k.Kind != "movie" && k.Kind != "series" && k.Kind != "season" {
@@ -1006,7 +1006,7 @@ func (e *Engine) hostTitle(ctx context.Context, key string, libs []string) (Titl
 	return page.Titles[0], nil
 }
 
-// videoTitleWire is a video title as sent (MSFP Media video 3), its
+// videoTitleWire is a video title as sent (OMLP video 3), its
 // members in the order of the specification's table.
 type videoTitleWire struct {
 	Key       string            `json:"key"`
@@ -1027,16 +1027,16 @@ type videoTitleWire struct {
 // (wire.ReadVideoTitle), so that nothing leaves that a receiver would
 // skip or drop, and nothing MSFP doesn't take. False when a receiver
 // would skip it: a film, an episode or an extra with no copy left, an
-// episode keyed by its TMDB episode ID without a valid place (MSFP Media video
+// episode keyed by its TMDB episode ID without a valid place (OMLP video
 // 3.1 and 4.1), a local film or series without a name, or an
 // extra whose type isn't a token. Theme songs and videos are extras like
-// any (MSFP Media video 3.9): sent when the host gives them. The copies
-// keep the host's order, its preference (MSFP Media video 3.7).
+// any (OMLP video 3.9): sent when the host gives them. The copies
+// keep the host's order, its preference (OMLP video 3.7).
 func (s *sender) videoOut(k wire.VideoKey, t *VideoTitle, library string) (videoTitleWire, bool) {
 	in := videoTitleWire{Key: t.Key, Kind: t.Kind, Library: library, With: t.With, IDs: t.IDs,
 		ExtraType: t.ExtraType, Name: t.Name, Year: t.Year, Image: t.Image}
 	if k.Kind == "extra" {
-		in.Name = "" // an extra carries no name (MSFP Media video 3.9)
+		in.Name = "" // an extra carries no name (OMLP video 3.9)
 	}
 	for _, c := range t.Copies {
 		in.Copies = append(in.Copies, s.e.sendCopy(s.p.ID, c))
@@ -1064,7 +1064,7 @@ func (s *sender) videoOut(k wire.VideoKey, t *VideoTitle, library string) (video
 // sendCopy is one of the host's copies as it leaves toward a peer: its
 // ID the version ID play gives for it, never the host's handle; its
 // language tags as wire.SentTag gives them. A copy carries no name and
-// its tracks no title (MSFP Media video 3.3): a viewer's server
+// its tracks no title (OMLP video 3.3): a viewer's server
 // labels them from their facts. What remains out of MSFP's bounds is
 // dropped when it is read back.
 func (e *Engine) sendCopy(peer string, c wire.Copy) wire.Copy {
@@ -1091,7 +1091,7 @@ func (e *Engine) sendCopy(peer string, c wire.Copy) wire.Copy {
 	return c
 }
 
-// sendMusicCopy is sendCopy for a track's copy (MSFP Media music 3.3).
+// sendMusicCopy is sendCopy for a track's copy (OMLP music 3.3).
 func (e *Engine) sendMusicCopy(peer string, c wire.MusicCopy) wire.MusicCopy {
 	c.ID = e.versionID(peer, c.ID)
 	if c.ReplayGain != nil {
@@ -1114,7 +1114,7 @@ func (s *sender) musicOut(t *MusicTitle, library string) (wire.MusicTitle, bool)
 	}
 	if a := s.album(t.Album); t.Kind == "track" && a != nil {
 		// A track's members leave only when they differ from its album's
-		// (MSFP Media music 3): an absent one is the album's.
+		// (OMLP music 3): an absent one is the album's.
 		if slices.Equal(w.Artists, a.Artists) {
 			w.Artists = nil
 		}

@@ -30,7 +30,7 @@ const defaultBase = wire.DefaultBase
 const maxAnswer = 4 << 20
 
 // callTimeout is a call's time in all; mediaHeaderTime a media fetch's
-// time to its answer's headers (MSFP Media fetching 2.4).
+// time to its answer's headers (OMLP fetching 2.4).
 const (
 	callTimeout     = 15 * time.Second
 	mediaHeaderTime = 60 * time.Second
@@ -279,7 +279,7 @@ func (c *peerClients) client(p *PeerRecord, anyCert bool) *http.Client {
 }
 
 // mediaClient gives the client for media fetches from p: a trusted or
-// named certificate only (MSFP Media fetching 1).
+// named certificate only (OMLP fetching 1).
 func (c *peerClients) mediaClient(p *PeerRecord) *http.Client {
 	c.mu.Lock()
 	defer c.mu.Unlock()

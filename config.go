@@ -116,7 +116,7 @@ type Config struct {
 	// MaxBitrateKbps is this server's own cap on what peers play here; 0,
 	// by default, for none. Engine.SetMaxBitrate changes it.
 	MaxBitrateKbps int
-	// Encoders are what Playback makes (MSFP Media playing 2.7): the
+	// Encoders are what Playback makes (OMLP playing 2.7): the
 	// codecs it encodes, registry tokens (h264, hevc, av1; aac, ac3, eac3,
 	// opus…), the ranges it makes (sdr, keep), and the codecs each HLS
 	// segment format carries (mp2t, mp4). A peer's transcode to another
@@ -125,20 +125,20 @@ type Config struct {
 	// baseline's only: h264 and aac, sdr, and wire.DefaultSegments.
 	Encoders Encoders
 	// LongestPlayback ends a peer's playback here that lasts longer; 24
-	// hours by default (MSFP Media playing 5).
+	// hours by default (OMLP playing 5).
 	LongestPlayback time.Duration
 	// ProgressSeconds is how often peers are asked to report progress of
 	// their playbacks here, in seconds, 45 to 120, sent in play's answer
-	// (MSFP Media playing 2.3 and 3); 60 by default, and for a value out
+	// (OMLP playing 2.3 and 3); 60 by default, and for a value out
 	// of range. A playback with neither a progress nor a media request
 	// for twice that long ends (its idle limit; never a download's).
 	ProgressSeconds int
 	// SyncEvery is how often peers' catalogs are read; 30 minutes by
-	// default, the most often MSFP Media listing 3.2 suggests.
+	// default, the most often OMLP listing 3.2 suggests.
 	SyncEvery time.Duration
 	// MaxPeerTitles bounds the titles kept of each peer: a reading that
 	// would keep more fails, and the next one is whole. 1,000,000 by
-	// default and at most (MSFP Media listing 2.2). What is kept is
+	// default and at most (OMLP listing 2.2). What is kept is
 	// counted with a store that implements ReadingTx; with another, a
 	// reading's own titles only.
 	MaxPeerTitles int

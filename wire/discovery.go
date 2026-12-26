@@ -67,27 +67,27 @@ type Discovery struct {
 	Versions Versions
 	// Base is its base path, DefaultBase when it gives none.
 	Base string
-	// MSFPMedia are the versions of MSFP Media its part versions carry,
+	// OMLP are the versions of OMLP its part versions carry,
 	// read as a list of hello is (core section 10.2); nil when it gives
 	// none. For information only: the part versions decide (core section
 	// 10.1).
-	MSFPMedia []int
+	OMLP []int
 }
 
-// MSFPMediaVersions are the versions of MSFP Media that version 0 of the
-// parts carries (MSFP core section 10.1): MSFP Media version 0.
-var MSFPMediaVersions = []int{0}
+// OMLPVersions are the versions of OMLP that version 0 of the
+// parts carries (MSFP core section 10.1): OMLP version 0.
+var OMLPVersions = []int{0}
 
 // ReadDiscovery reads a discovery document's body. A body that isn't a
-// JSON object, a core, parts or msfpMedia member of the wrong type, and
+// JSON object, a core, parts or omlp member of the wrong type, and
 // a base that isn't a string of CheckBase's form, make it no document
 // (ErrJSON or ErrBase): its reader then uses DefaultBase.
 func ReadDiscovery(body []byte) (Discovery, error) {
 	var m struct {
-		Core      json.RawMessage `json:"core"`
-		Parts     json.RawMessage `json:"parts"`
-		MSFPMedia json.RawMessage `json:"msfpMedia"`
-		Base      json.RawMessage `json:"base"`
+		Core  json.RawMessage `json:"core"`
+		Parts json.RawMessage `json:"parts"`
+		OMLP  json.RawMessage `json:"omlp"`
+		Base  json.RawMessage `json:"base"`
 	}
 	if err := DecodeAnswer(body, &m); err != nil {
 		return Discovery{}, err
@@ -97,8 +97,8 @@ func ReadDiscovery(body []byte) (Discovery, error) {
 		return Discovery{}, err
 	}
 	d := Discovery{Versions: v, Base: DefaultBase}
-	if m.MSFPMedia != nil {
-		if d.MSFPMedia, err = readList(m.MSFPMedia); err != nil {
+	if m.OMLP != nil {
+		if d.OMLP, err = readList(m.OMLP); err != nil {
 			return Discovery{}, err
 		}
 	}

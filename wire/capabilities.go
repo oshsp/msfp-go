@@ -1,15 +1,15 @@
 package wire
 
-// The capability list (MSFP Media playing 2.8): what a device plays,
+// The capability list (OMLP playing 2.8): what a device plays,
 // sent instead of delivery by a player to its own source, which then
 // picks the delivery. MSFP refuses it (MSFP playback section 2): a
 // server never describes a device to a peer, and the engine never sends
 // one. These are the list's types and the reading of its forms, for a
-// host that serves its own players with MSFP Media; the matching of a
+// host that serves its own players with OMLP; the matching of a
 // copy against the list (playing 2.8, "Matching" and "What the source
 // picks") is the host's.
 
-// The bounds of a capability list (MSFP Media playing 2.8).
+// The bounds of a capability list (OMLP playing 2.8).
 const (
 	MaxCapFiles     = 64
 	MaxCapSegments  = 4
@@ -64,7 +64,7 @@ type AudioCapability struct {
 	MaxBitDepth   int      `json:"maxBitDepth,omitempty"`
 }
 
-// readCapabilities reads a capability list as MSFP Media playing 2.8
+// readCapabilities reads a capability list as OMLP playing 2.8
 // says ("Reading the list"), refusing (400) what isn't an object, a
 // member of the wrong JSON type, a list past its bound, an entry without
 // codec, a number out of its range, a value not of its form (a token, a

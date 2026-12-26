@@ -149,7 +149,7 @@ func (s *scanner) list(depth int) (any, bool) {
 
 // number reads a number as JSON writes it: -? (0 | [1-9][0-9]*)
 // (.[0-9]+)? ([eE][+-]?[0-9]+)?, kept as written. One whose magnitude
-// rounds above the largest IEEE 754 double is refused (MSFP Media base
+// rounds above the largest IEEE 754 double is refused (OMLP base
 // 2.2); one too small for a double counts as 0, and precision is no
 // reason to refuse.
 func (s *scanner) number() (any, bool) {

@@ -59,7 +59,7 @@ func unhex(t *testing.T, s string) []byte {
 }
 
 // readVectors reads testdata/name into v: msfp/v0/ holds msfp-spec's
-// vectors/v0/, media/v0/ msfp-media's.
+// vectors/v0/, media/v0/ omlp's.
 func readVectors(t *testing.T, name string, v any) {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/" + name)
@@ -225,7 +225,7 @@ func TestVectorHello(t *testing.T) {
 
 // Addresses and codes under core 0 (msfp-spec's strict.json): https
 // only, the prefix msfp-pair-0.; and the names of a stream's files
-// (msfp-media's fetching.json, mediaNames).
+// (omlp's fetching.json, mediaNames).
 func TestStrictVectors(t *testing.T) {
 	type tc struct {
 		Name, Text string
@@ -354,7 +354,7 @@ func TestSignatureHeadersOnce(t *testing.T) {
 // What a receiver keeps of a hello's versions (msfp-spec's strict.json,
 // helloVersions): a number that isn't an integer ignored as an entry, an
 // unknown member or part ignored whatever its value, null included; the
-// lists of the wrong type a bad body (MSFP Media base 2.2, MSFP core section 10.2).
+// lists of the wrong type a bad body (OMLP base 2.2, MSFP core section 10.2).
 func TestHelloVersionVectors(t *testing.T) {
 	var v struct {
 		HelloVersions []struct {
@@ -392,7 +392,7 @@ func TestHelloVersionVectors(t *testing.T) {
 }
 
 // Media servers' language codes and the tags sent for them
-// (msfp-media's base.json, languageCodes; MSFP Media base 3).
+// (omlp's base.json, languageCodes; OMLP base 3).
 func TestLanguageCodeVectors(t *testing.T) {
 	var v struct {
 		LanguageCodes []struct {

@@ -12,7 +12,7 @@ import (
 )
 
 // The playback vectors, every array run against this package's rules:
-// MSFP Media's playing.json (msfp-media's vectors/v0, testdata/media/v0),
+// OMLP's playing.json (omlp's vectors/v0, testdata/media/v0),
 // the language's cases under any carrier, and MSFP's playback.json
 // (msfp-spec's vectors/v0, testdata/msfp/v0), what MSFP decides as its
 // carrier (the purpose scan, the refusal of a capability list, limits).
@@ -174,7 +174,7 @@ type pbLimitsCase struct {
 	Output string `json:"output"`
 }
 
-// Title keys as the vectors write them (MSFP Media video 4, MSFP Media music
+// Title keys as the vectors write them (OMLP video 4, OMLP music
 // 2), the kinds play takes. The key rules are video's and music's; this
 // mirrors them for the vectors' keys, local schemes and extras included.
 var (
@@ -244,7 +244,7 @@ func pbTree(t *testing.T, b []byte) any {
 	return drop(v)
 }
 
-// readPlaybackVectors reads MSFP Media's playing.json and MSFP's
+// readPlaybackVectors reads OMLP's playing.json and MSFP's
 // playback.json, each checked whole.
 func readPlaybackVectors(t *testing.T) (media, carrier pbVectors) {
 	t.Helper()
@@ -266,7 +266,7 @@ func readPlaybackVectors(t *testing.T) (media, carrier pbVectors) {
 
 func TestPlaybackVectors(t *testing.T) {
 	media, carrier := readPlaybackVectors(t)
-	// MSFP Media leaves the refusal over a carrier's limits to the
+	// OMLP leaves the refusal over a carrier's limits to the
 	// carrier: the cases name it, and it is MSFP's.
 	if lr := media.Context.LimitRefusal; lr == nil || lr.Status != 409 || lr.Type != ProblemStreamLimit {
 		t.Fatalf("playing.json's limitRefusal %+v, not MSFP's 409 %s", lr, ProblemStreamLimit)
@@ -413,7 +413,7 @@ func pbPlay(ctx pbContext, c pbCase, body []byte, entry *PlayRequest) (any, erro
 		if err := lim.TranscodeRoom(r.Purpose, u); err != nil {
 			return nil, err
 		}
-		// MSFP Media's words (playing.json): the carrier's transcodes
+		// OMLP's words (playing.json): the carrier's transcodes
 		// and the source's budget, the budget alone for a download.
 		transcodes = "carrier and source"
 		if r.Purpose == PurposeDownload {

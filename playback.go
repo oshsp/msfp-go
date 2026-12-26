@@ -15,8 +15,8 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// Playback, on the owning side (MSFP Media playing, MSFP playback sections 2 to 8, MSFP Media video
-// 5, MSFP Media music 5): play, progress and stop from peers, the
+// Playback, on the owning side (OMLP playing, MSFP playback sections 2 to 8, OMLP video
+// 5, OMLP music 5): play, progress and stop from peers, the
 // choice of the copy and the tracks among the title's copies as the
 // catalog sends them, the delivery and the purpose (a play, a download,
 // a scan), the pool's limits counted in one step with the host's start
@@ -25,7 +25,7 @@ import (
 // progress gets 410 and it starts again; downloads alone are kept in the
 // store for their late reports (downloads.go).
 
-// Times of a playback (MSFP Media playing 5).
+// Times of a playback (OMLP playing 5).
 const (
 	// expiryEvery is how often expired playbacks are looked for.
 	expiryEvery = 30 * time.Second
@@ -59,7 +59,7 @@ type counts struct {
 }
 
 // endedPlay is a playback ended lately: whose, why, when; for a
-// download, what its late reports need (MSFP Media playing 6).
+// download, what its late reports need (OMLP playing 6).
 type endedPlay struct {
 	peer     string
 	reason   EndReason
@@ -349,7 +349,7 @@ func (e *Engine) roomIn(pool string, l Limits, purpose string, audio bool, old *
 }
 
 // versionID is a copy's version ID toward a peer: a keyed MAC of its
-// handle under the IDs secret, which tells the peer nothing of it (MSFP Media
+// handle under the IDs secret, which tells the peer nothing of it (OMLP
 // listing 2.1), stable as long as the handle is. Its form is
 // Overfin's from before the engine ("ver_", then the first 16 bytes of
 // HMAC-SHA-256 over "version", the peer's ID and the handle, a line feed
@@ -389,7 +389,7 @@ func (c offeredCopy) id() string { return c.copy.ID }
 
 // notHeld is the refusal of a call naming a title the peer may not be
 // given now: 404 gone when it was sent to this peer and is no longer held
-// for it (MSFP Media base 4, playing 2.2 step 3), else 404 not-found, so
+// for it (OMLP base 4, playing 2.2 step 3), else 404 not-found, so
 // that a peer never learns of a title it couldn't see. The record is the
 // catalog's own (Tx.Sent). play, image, previews and lyrics answer so.
 func (e *Engine) notHeld(ctx context.Context, p *PeerRecord, key string) response {
@@ -408,8 +408,8 @@ func (e *Engine) notHeld(ctx context.Context, p *PeerRecord, key string) respons
 }
 
 // offeredCopies are the copies of exactly that title the peer may play
-// here, as the catalog sends them to it (MSFP Media playing 2.2, step
-// 3; MSFP Media video 3.7: in the host's order of preference), and the host's libraries holding
+// here, as the catalog sends them to it (OMLP playing 2.2, step
+// 3; OMLP video 3.7: in the host's order of preference), and the host's libraries holding
 // it among those offered; none when the title isn't sent to the peer.
 func (e *Engine) offeredCopies(ctx context.Context, p *PeerRecord, key string) ([]offeredCopy, []string, error) {
 	if e.cfg.Catalog == nil {
@@ -482,8 +482,8 @@ func (e *Engine) senderFor(ctx context.Context, p *PeerRecord, libs []string) (*
 	return &sender{e: e, ctx: ctx, p: p, libs: libs, local: localOffered(p), pub: pub, parents: map[string]string{}}, nil
 }
 
-// playAnswer is play's answer (MSFP Media playing 2.3, MSFP Media video
-// 5.3, MSFP Media music 5.2): no URL, the viewer's server builds them from
+// playAnswer is play's answer (OMLP playing 2.3, OMLP video
+// 5.3, OMLP music 5.2): no URL, the viewer's server builds them from
 // the ticket.
 type playAnswer struct {
 	ID              string                `json:"id"`
@@ -527,7 +527,7 @@ func refusalOf(err error) response {
 	return refuse(probInvalid)
 }
 
-// play starts a paired peer's playback of a title here (MSFP Media playing
+// play starts a paired peer's playback of a title here (OMLP playing
 // 2.2), in its steps.
 func (e *Engine) play(req *request) response {
 	p := req.peer
@@ -555,12 +555,12 @@ func (e *Engine) play(req *request) response {
 		}
 	}
 	if !video && in.Transcode != nil {
-		// Members of another content part are ignored (MSFP Media playing
+		// Members of another content part are ignored (OMLP playing
 		// 2.4).
 		in.Transcode.BurnSubtitle = ""
 	}
 	// The playback it replaces, if it names a live one of this peer's:
-	// the limits count both as one (MSFP Media playing 2.2, step 8; MSFP
+	// the limits count both as one (OMLP playing 2.2, step 8; MSFP
 	// playback section 6). Any other replaces is ignored.
 	old := e.replaced(p.ID, in.Replaces)
 	// 2. No room at all for this purpose in any of the link's pools.
@@ -621,7 +621,7 @@ func (e *Engine) play(req *request) response {
 	}
 	// The queue: each entry's copy (the one it names, else its first) and
 	// its own delivery, else the request's; one not offered, of no such
-	// copy, or that can't be served so keeps its place empty (MSFP Media music
+	// copy, or that can't be served so keeps its place empty (OMLP music
 	// 5.2). A codec not made refuses the request (an entry's delivery or
 	// remux media type not made, wire.CheckQueue).
 	var queued []QueuedCopy
@@ -641,8 +641,8 @@ func (e *Engine) play(req *request) response {
 		if err != nil {
 			return refuse(probInternal)
 		}
-		// The copy the entry names, else its first (MSFP Media music
-		// 5.2, as play's versionId: MSFP Media playing 2.6). A track with
+		// The copy the entry names, else its first (OMLP music
+		// 5.2, as play's versionId: OMLP playing 2.6). A track with
 		// no copy offered is left out.
 		if len(qc) == 0 {
 			continue
@@ -660,7 +660,7 @@ func (e *Engine) play(req *request) response {
 	}
 	// counted is the method admitted: a transcode whose video and audio
 	// are both copied takes no transcode; a queue with a track converted
-	// takes one (MSFP Media playing 2.6, MSFP Media music 5.2).
+	// takes one (OMLP playing 2.6, OMLP music 5.2).
 	counted := func(method string) string {
 		switch {
 		case method == "transcode" && in.Delivery == wire.DeliveryTranscode && !served.Transcodes && !queueTranscodes:
@@ -733,13 +733,13 @@ func (e *Engine) play(req *request) response {
 		e.endPlayback(pb, EndNotOffered)
 		return refuse(probNotFound)
 	}
-	// 9. The answer: the ticket, and what the catalog can't know (MSFP Media
+	// 9. The answer: the ticket, and what the catalog can't know (OMLP
 	// playing 2.3); the viewer's server builds every URL.
 	out := playAnswer{ID: pb.id, Ticket: ticket, Protocol: started.Protocol, Method: started.Method, Etag: chosen.copy.ETag,
 		PositionMs: started.PositionMs, VersionID: chosen.id(), AudioTrack: audio, ProgressSeconds: e.cfg.ProgressSeconds}
 	if in.AudioRenditions && started.Protocol == wire.ProtocolHLS {
 		// Asked for, never refused: the answer says whether the host made
-		// them (MSFP Media playing 2.3), false when it made none.
+		// them (OMLP playing 2.3), false when it made none.
 		made := started.AudioRenditions
 		out.AudioRenditions = &made
 	}
@@ -761,7 +761,7 @@ func (e *Engine) play(req *request) response {
 	}
 	slices.SortFunc(out.Queue, func(a, b wire.QueueEntry) int { return a.At - b.At })
 	if old != nil {
-		// Answered 200: the playback it replaces ends now (MSFP Media
+		// Answered 200: the playback it replaces ends now (OMLP
 		// playing 2.3).
 		e.endPlayback(old, EndReplaced)
 	}
@@ -829,7 +829,7 @@ func startedBreaks(in wire.PlayRequest, c offeredCopy, served wire.Served, s Sta
 
 // register makes a started playback live: its ID and its ticket, 128
 // bits and 256 bits of randomness, the ticket kept by its hash only
-// (MSFP Media fetching 1). It gives the ticket's text, for the answer
+// (OMLP fetching 1). It gives the ticket's text, for the answer
 // only.
 func (e *Engine) register(p *PeerRecord, in wire.PlayRequest, queue []wire.QueueAsk, libs []string, c offeredCopy, info CopyInfo,
 	audio string, served wire.Served, s Started, slot *countSlot, queueCopies map[int]offeredCopy, audioOnly bool) (*playback, string) {
@@ -870,7 +870,7 @@ func (e *Engine) register(p *PeerRecord, in wire.PlayRequest, queue []wire.Queue
 		}
 	}
 	if !audioOnly && in.Purpose != wire.PurposeScan {
-		// A playback's ticket opens its copy's sheets (MSFP Media video 5.5);
+		// A playback's ticket opens its copy's sheets (OMLP video 5.5);
 		// a download's opens none.
 		if t := c.copy.PreviewLayout; t != nil && in.Purpose == wire.PurposePlay {
 			pb.sheets, pb.sheetWidth, pb.sheetHeight = t.SheetCount(), t.Columns*t.TileWidth, t.Rows*t.TileHeight
@@ -917,7 +917,7 @@ func (e *Engine) hostRefusal(err error, what string) response {
 	case errors.Is(err, ErrTargetRefused):
 		return refuse(probTarget)
 	case errors.Is(err, ErrUnreachable):
-		// The host can't reach the media now (MSFP Media base 4).
+		// The host can't reach the media now (OMLP base 4).
 		return refuse(probUnreachable)
 	case errors.Is(err, ErrStreamLimitReached):
 		return refuse(probStreamLimit)
@@ -951,7 +951,7 @@ func (e *Engine) hostStop(handle string, why EndReason) {
 
 // endPlayback ends a live playback, once: its ticket stops working at
 // once, its open responses are cut, its stream is freed, the host is
-// told (MSFP Media playing 5).
+// told (OMLP playing 5).
 func (e *Engine) endPlayback(pb *playback, why EndReason) {
 	ps := &e.plays
 	ps.mu.Lock()
@@ -1058,7 +1058,7 @@ func (e *Engine) dueEnding(pb *playback, now time.Time) EndReason {
 // endIfDue ends a live playback whose ending is due, noticed at its use
 // rather than by the sweep: the next request after the ending gets its
 // refusal, even when the ending was noticed only then, and a progress
-// doesn't revive it (MSFP Media playing 5). true when it ended.
+// doesn't revive it (OMLP playing 5). true when it ended.
 func (e *Engine) endIfDue(pb *playback) bool {
 	ps := &e.plays
 	ps.mu.Lock()
@@ -1104,7 +1104,7 @@ func (e *Engine) playState(peer, id string) (wire.PlaybackState, *playback) {
 	return wire.PlaybackState{}, nil
 }
 
-// report answers a peer's progress or stop (MSFP Media playing 3, 4
+// report answers a peer's progress or stop (OMLP playing 3, 4
 // and 7): read as MSFP reads it, applied to the playback's state, kept
 // reports passed on to the host; a stop ends a live playback.
 func (e *Engine) report(req *request, call string) response {
@@ -1166,16 +1166,16 @@ func (e *Engine) report(req *request, call string) response {
 	return answer(struct{}{})
 }
 
-// progress is a peer telling that a playback is still watched (MSFP Media
+// progress is a peer telling that a playback is still watched (OMLP
 // playing 3).
 func (e *Engine) progress(req *request) response { return e.report(req, wire.CallProgress) }
 
-// stop is a peer telling that a playback is over (MSFP Media playing
+// stop is a peer telling that a playback is over (OMLP playing
 // 4): 200 whether or not it was live; another pairing's changes nothing.
 func (e *Engine) stop(req *request) response { return e.report(req, wire.CallStop) }
 
 // StopPlayback ends a peer's playback here from the host's side, for
-// why (MSFP Media playing 5): EndOperator when the operator stops
+// why (OMLP playing 5): EndOperator when the operator stops
 // it, EndExpired or EndTooLong when the host's own idle or time rules
 // end it, EndNotOffered when its copy is no longer shared; "" is
 // EndOperator. Errors: ErrNotFound, ErrInvalidReason for another reason (the
@@ -1229,7 +1229,7 @@ func (e *Engine) Playbacks() []PlaybackView {
 }
 
 // playAllowed says whether a peer may still use a playback here: paired,
-// not suspended, its title's library still offered (MSFP Media fetching
+// not suspended, its title's library still offered (OMLP fetching
 // 4.2). Read from storage at each media request, so an ending noticed only
 // then still stops the ticket.
 func (e *Engine) playAllowed(ctx context.Context, pb *playback) bool {
@@ -1250,8 +1250,8 @@ func (e *Engine) playAllowed(ctx context.Context, pb *playback) bool {
 	return true
 }
 
-// pacer paces a download's bytes at its speed cap (MSFP Media playing
-// 6, MSFP Media fetching 4.3): over any 10 seconds, never more than the cap
+// pacer paces a download's bytes at its speed cap (OMLP playing
+// 6, OMLP fetching 4.3): over any 10 seconds, never more than the cap
 // allows, all its fetches together; it slows the body, never refuses.
 // It lets a second's worth through at once and refills at nine tenths of
 // the cap, so that a second's burst and nine seconds' refill stay within

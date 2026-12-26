@@ -6,7 +6,7 @@ import (
 	"strconv"
 )
 
-// The queue of a play (MSFP Media music 5.2): the tracks a play names
+// The queue of a play (OMLP music 5.2): the tracks a play names
 // after its title, which the owning server prepares under the same
 // playback, each with its own copy and delivery when it names them, and
 // what the viewer's server keeps of the answer's entries.
@@ -15,7 +15,7 @@ import (
 // entries of an answer's queue are kept.
 const MaxQueue = 5
 
-// QueueAsk is an entry of a play's queue (MSFP Media music 5.2): a track's
+// QueueAsk is an entry of a play's queue (OMLP music 5.2): a track's
 // key, the copy it plays (VersionID; without it, its first) and its own
 // delivery, with its own mediaType or transcode targets as a request's;
 // without Delivery, the request's delivery, media type and targets.
@@ -27,7 +27,7 @@ type QueueAsk struct {
 	Transcode *TranscodeTargets `json:"transcode,omitempty"`
 }
 
-// MusicRemuxTypes are the media types a track's remux takes (MSFP Media playing
+// MusicRemuxTypes are the media types a track's remux takes (OMLP playing
 // 2.7, for a copy with no video).
 var MusicRemuxTypes = []string{"audio/" + SegmentsTS, "audio/" + SegmentsMP4}
 
@@ -76,7 +76,7 @@ func CheckQueue(title string, queue json.RawMessage) ([]QueueAsk, error) {
 		a := QueueAsk{Title: s}
 		if v, present := o["versionId"]; present {
 			// Any string: one naming none of the track's copies, of any
-			// form, plays its first copy (MSFP Media music 5.2).
+			// form, plays its first copy (OMLP music 5.2).
 			var isString bool
 			if a.VersionID, isString = v.(string); !isString {
 				return nil, badPlay("queue entry " + strconv.Itoa(i) + ": versionId isn't a string")
@@ -87,7 +87,7 @@ func CheckQueue(title string, queue json.RawMessage) ([]QueueAsk, error) {
 			return nil, err
 		}
 		// A queued track's burnSubtitle is ignored, whatever it holds:
-		// there is no picture to burn it into (MSFP Media music 5).
+		// there is no picture to burn it into (OMLP music 5).
 		if r.Transcode != nil {
 			r.Transcode.BurnSubtitle = ""
 		}
@@ -107,7 +107,7 @@ func CheckQueue(title string, queue json.RawMessage) ([]QueueAsk, error) {
 	return asked, nil
 }
 
-// Request is the play an entry of r's queue starts (MSFP Media music 5.2):
+// Request is the play an entry of r's queue starts (OMLP music 5.2):
 // the entry's title and copy, its own delivery with its own media type
 // or targets, else the request's; purpose, the caps and audio renditions
 // are the request's. It starts at 0, on its default audio, and counts
@@ -143,7 +143,7 @@ type QueueEntry struct {
 }
 
 // QueueURL is the stream URL of the queued track at place n (0 to 4) of
-// the request's queue, under the playback's ticket (MSFP Media fetching 1):
+// the request's queue, under the playback's ticket (OMLP fetching 1):
 // <stream root><ticket>/queue/<n>/master.m3u8 for hls, with the files it
 // names under <stream root><ticket>/queue/<n>/, or .../queue/<n>/file
 // for file.
@@ -209,7 +209,7 @@ func ReadQueue(raw json.RawMessage, asked []QueueAsk, delivery string) []QueueEn
 		}
 		// The copy the entry named, when it named one of the track's
 		// copies: one out of the form of version IDs names none, and the
-		// first copy plays (MSFP Media music 5.2).
+		// first copy plays (OMLP music 5.2).
 		if !ID(q.VersionID) || ID(asked[at].VersionID) && q.VersionID != asked[at].VersionID ||
 			!slices.Contains([]string{MethodDirect, MethodRemux, MethodTranscode}, q.Method) ||
 			methodOf[d] != "" && q.Method != methodOf[d] || q.Protocol != wantProtocol {

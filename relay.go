@@ -16,13 +16,13 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// Media, on the viewer's side (MSFP Media fetching 2 and 3, MSFP Media video
+// Media, on the viewer's side (OMLP fetching 2 and 3, OMLP video
 // 6): the relay. The host's viewer route maps its own URL to a MediaPath
 // and calls Fetch; the engine fetches from the peer's stream root with
 // the playback's ticket, which never leaves the engine, and checks
 // everything before a byte reaches the viewer.
 
-// Bounds of the relay (MSFP Media fetching 2.4).
+// Bounds of the relay (OMLP fetching 2.4).
 const (
 	// smallReadTime bounds the reading whole of a playlist, a subtitle
 	// part, a PGS part, a font or a sheet.
@@ -247,7 +247,7 @@ func (e *Engine) Fetch(ctx context.Context, id string, path MediaPath, rng strin
 }
 
 // entryBase is the folder of a stream of a playback on a peer, under its
-// base: its own, or a queue entry's (MSFP Media fetching 1).
+// base: its own, or a queue entry's (OMLP fetching 1).
 func entryBase(entry int) string {
 	if entry == 0 {
 		return ""
@@ -297,7 +297,7 @@ func (e *Engine) relayName(rm *remote, path MediaPath) (string, bool) {
 
 // relayGet fetches a URL of a peer's stream: a plain GET, nothing but
 // Range, over a connection that needs a trusted or named certificate;
-// refused for its certificate, a hello, then once more (MSFP Media fetching
+// refused for its certificate, a hello, then once more (OMLP fetching
 // 2). The URL holds the ticket: it is never logged.
 func (e *Engine) relayGet(ctx context.Context, p *PeerRecord, url, rng string) (*http.Response, error) {
 	get := func(p *PeerRecord) (*http.Response, error) {
@@ -327,7 +327,7 @@ func (e *Engine) relayGet(ctx context.Context, p *PeerRecord, url, rng string) (
 
 var contentRangeRe = regexp.MustCompile(`^bytes ([0-9]{1,15})-([0-9]{1,15})/([0-9]{1,15}|\*)$`)
 
-// partialLength says whether a 206 answers the range asked (MSFP Media fetching
+// partialLength says whether a 206 answers the range asked (OMLP fetching
 // 2.1), and gives its length and its Content-Range.
 func partialLength(h http.Header, want Range) (int64, string, bool) {
 	ranges := h.Values("Content-Range")
@@ -373,7 +373,7 @@ func strongETag(h string) string {
 	return inner
 }
 
-// relayFile relays the file of a playback, or of a queue entry (MSFP Media
+// relayFile relays the file of a playback, or of a queue entry (OMLP
 // fetching 3.2): its answer checked against the copy's etag and
 // exact size (learnt from the first answer when the catalog didn't give
 // them), a 206 only for the range asked, never more than its length.
@@ -425,7 +425,7 @@ func (e *Engine) relayFile(rm *remote, entry int, res *http.Response, rng string
 	if es, ok := out.(ETagSink); ok {
 		es.SetETag(ent.etag)
 	}
-	// The copy's own mediaType, from the catalog (MSFP Media fetching 3).
+	// The copy's own mediaType, from the catalog (OMLP fetching 3).
 	out.Start(res.StatusCode, wire.RelayedFileType(ent.mediaType), length, contentRange)
 	_, err := io.Copy(out, io.LimitReader(res.Body, length))
 	if err != nil && rm.ctx.Err() == nil {
@@ -480,7 +480,7 @@ func (e *Engine) relayMedia(rm *remote, res *http.Response, rng string, want Ran
 // relaySmall relays what is read whole: playlists checked and kept to
 // the subset, complete, their renditions the playback's audio tracks;
 // WebVTT and ASS rebuilt; PGS checked; fonts checked; sheets checked and
-// re-encoded (MSFP Media fetching 3.1, MSFP Media video 6.2 to 6.6).
+// re-encoded (OMLP fetching 3.1, OMLP video 6.2 to 6.6).
 func (e *Engine) relaySmall(rm *remote, path MediaPath, res *http.Response, out ResponseSink) error {
 	limit := int64(wire.MaxPlaylist)
 	playlist := path.Kind == MediaMaster || path.Kind == MediaPlaylist

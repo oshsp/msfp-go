@@ -122,7 +122,7 @@ func TestMediaFilterPlaylistHiddenLines(t *testing.T) {
 	}
 }
 
-// The media test vectors: MSFP Media's (https://github.com/oshsp/msfp-media,
+// The media test vectors: OMLP's (https://github.com/oshsp/omlp,
 // vectors/v0/video.json and fetching.json), copied in testdata/media/v0/,
 // and MSFP's scans (https://github.com/oshsp/msfp-spec, vectors/v0/media.json),
 // copied in testdata/msfp/v0/.
@@ -385,7 +385,7 @@ func TestMediaWholeTrackBounds(t *testing.T) {
 	}
 }
 
-// relayTypes of fetching.json (MSFP Media fetching 3): the Content-Type a viewer's
+// relayTypes of fetching.json (OMLP fetching 3): the Content-Type a viewer's
 // server relays a copy's file and a segment with.
 func TestRelayTypeVectors(t *testing.T) {
 	var v struct {

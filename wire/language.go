@@ -2,7 +2,7 @@ package wire
 
 import "strings"
 
-// Language tags as a server sends them (MSFP Media listing 3, MSFP Media base
+// Language tags as a server sends them (OMLP listing 3, OMLP base
 // 2.3): media servers often give a file's ISO 639-2 code, /B
 // ("fre", "ger", "chi") or /T ("fra", "deu", "zho"); MSFP sends the ISO
 // 639-1 code ("fr", "de", "zh"), with the rest of the tag kept, in BCP
@@ -44,7 +44,7 @@ var iso639 = map[string]string{
 	"zul": "zu",
 }
 
-// LanguageTag says whether s is a valid tag (MSFP Media listing 3): one
+// LanguageTag says whether s is a valid tag (OMLP listing 3): one
 // already in the form a server sends, which SentTag gives back
 // unchanged ("fr", "fr-CA", "yue", "zh-Hant-TW", "es-419"); "fre" (not
 // yet converted), "fr-ca" or "FR" (another case), "e", "und" and "fr_CA"
@@ -67,7 +67,7 @@ func tagForm(s string) bool {
 // SentTag is the tag sent for code, a media server's language code
 // ("fre" and "fra" give "fr", "fre-ca" "fr-CA"); false for one MSFP
 // doesn't send: not of a tag's form, or und, mul, zxx or mis. Test
-// cases: languageCodes in MSFP Media's vectors/v0/base.json.
+// cases: languageCodes in OMLP's vectors/v0/base.json.
 func SentTag(code string) (string, bool) {
 	if !tagForm(code) {
 		return "", false

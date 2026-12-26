@@ -1,8 +1,8 @@
 // Package wire implements MSFP, the Media Server Federation Protocol
 // (https://github.com/oshsp/msfp-spec), version 0 as revised by
-// proposals 16, 17 and 19, and the parts of MSFP Media version 0
-// (https://github.com/oshsp/msfp-media) that MSFP carries between
-// servers: the language's rules are cited as MSFP Media's, the
+// proposals 16, 17 and 19, and the parts of OMLP version 0
+// (https://github.com/oshsp/omlp) that MSFP carries between
+// servers: the language's rules are cited as OMLP's, the
 // federation's as MSFP's. Of MSFP's core, each
 // server's own key and its fingerprint, the one-time pairing code, signed
 // requests and answers and their nonces, MSFP's strict JSON, addresses
@@ -23,7 +23,7 @@
 // its ticket (no peer-written address is ever fetched), limits, scan
 // caps, previews' layout and answer; of media and video, the checks of
 // the playlists, WebVTT, ASS, PGS pictures and fonts a server relays
-// from another. Of MSFP Media alone, for a host that also serves its own
+// from another. Of OMLP alone, for a host that also serves its own
 // players with it: the capability list's forms (PlayReader with
 // Capabilities; MSFP refuses the list, and its matching is the host's),
 // the titles request with its filters (ReadTitlesRequest, TitleFilter),

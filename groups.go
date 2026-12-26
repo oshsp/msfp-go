@@ -642,7 +642,7 @@ func (e *Engine) SetGroupOffers(ctx context.Context, id string, libraries []stri
 }
 
 // SetGroupLocal chooses whether this server shares its local titles
-// (MSFP Media listing 4.3) with a group, in the libraries it offers it:
+// (OMLP listing 4.3) with a group, in the libraries it offers it:
 // off by default. A change forces a whole reading on every link through
 // it. Errors: ErrNotFound, ErrNoGroups.
 func (e *Engine) SetGroupLocal(ctx context.Context, id string, on bool) error {
@@ -676,7 +676,7 @@ func (e *Engine) SetGroupLocal(ctx context.Context, id string, on bool) error {
 }
 
 // endPlaybacksNotOffered ends the playbacks from libraries their link is no
-// longer offered (MSFP Media playing 5).
+// longer offered (OMLP playing 5).
 func (e *Engine) endPlaybacksNotOffered(ctx context.Context) {
 	offers := map[string][]string{}
 	_ = e.cfg.Store.Read(ctx, func(tx Tx) error {

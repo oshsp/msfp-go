@@ -74,7 +74,7 @@ func TestDeliveries(t *testing.T) {
 		t.Errorf("the host started %+v", got)
 	}
 	// Audio renditions asked: the answer says whether the host made them,
-	// false when it made none (MSFP Media playing 2.3).
+	// false when it made none (OMLP playing 2.3).
 	if pb, err := play(msfp.PlayRequest{AudioRenditions: true}); err != nil || !pb.AudioRenditions {
 		t.Errorf("renditions made: %+v %v", pb, err)
 	}
@@ -155,7 +155,7 @@ func TestDeliveries(t *testing.T) {
 			t.Errorf("%s: %d", body, code)
 		}
 	}
-	// What it doesn't make, named by a token: 409 delivery-refused (MSFP Media
+	// What it doesn't make, named by a token: 409 delivery-refused (OMLP
 	// base 3), before the host is asked.
 	before = len(h.started)
 	for _, body := range []string{`{"title":"movie/tmdb/949","delivery":"hls"}`,
@@ -170,7 +170,7 @@ func TestDeliveries(t *testing.T) {
 	}
 }
 
-// The file by byte ranges (MSFP Media fetching 2.1, 2.2 and 3.2), on the
+// The file by byte ranges (OMLP fetching 2.1, 2.2 and 3.2), on the
 // owning side and through the relay.
 func TestFileRanges(t *testing.T) {
 	ctx := context.Background()
@@ -228,7 +228,7 @@ func TestFileRanges(t *testing.T) {
 		"another etag": func(h http.Header, b []byte) []byte { h.Set("ETag", `"e9"`); return b },
 		"a weak etag":  func(h http.Header, b []byte) []byte { h.Set("ETag", `W/"e0"`); return b },
 		"another size": func(h http.Header, b []byte) []byte { h.Set("Content-Range", "bytes 2-5/21"); return b },
-		// A 206 that isn't the range asked (MSFP Media fetching 2.1, checking a 206).
+		// A 206 that isn't the range asked (OMLP fetching 2.1, checking a 206).
 		"another start": func(h http.Header, b []byte) []byte { h.Set("Content-Range", "bytes 3-6/20"); return b },
 		"an end past last": func(h http.Header, b []byte) []byte {
 			h.Set("Content-Range", "bytes 2-9/20")
@@ -250,7 +250,7 @@ func TestFileRanges(t *testing.T) {
 }
 
 // A file being read whose playback ended starts again on the same etag,
-// and only on it (MSFP Media playing 2.7).
+// and only on it (OMLP playing 2.7).
 func TestRestart(t *testing.T) {
 	ctx := context.Background()
 	h := filmHost()
@@ -297,7 +297,7 @@ func TestRestart(t *testing.T) {
 
 // Downloads: only from a peer that allows them, within its limits at
 // once and a day, their ticket without the idle rule, their late reports
-// after their end (MSFP Media playing 6).
+// after their end (OMLP playing 6).
 func TestDownloads(t *testing.T) {
 	ctx := context.Background()
 	clock := newClock(time.Now().Unix())
@@ -423,7 +423,7 @@ func TestDownloads(t *testing.T) {
 }
 
 // A download's late reports count after a restart of either side: both
-// keep it in their stores, 30 days after its play (MSFP Media playing
+// keep it in their stores, 30 days after its play (OMLP playing
 // 6).
 func TestDownloadsAfterRestart(t *testing.T) {
 	ctx := context.Background()
@@ -685,7 +685,7 @@ func lastStreamOf(t *testing.T, s *sharing, n int) string {
 
 // A music play's queue: its entries prepared under one playback, each at
 // its own URL by its place, a place left empty for a track not offered;
-// the track playing in progress (MSFP Media music 5.2).
+// the track playing in progress (OMLP music 5.2).
 func TestMusicQueue(t *testing.T) {
 	ctx := context.Background()
 	h := newFakeHost()
@@ -757,8 +757,8 @@ func TestMusicQueue(t *testing.T) {
 
 // A queue entry whose versionId names none of the track's copies, well
 // formed but stale, out of form or empty, plays the track's first copy in
-// its place, never left out (MSFP Media music 5.2, as play's versionId:
-// MSFP Media playing 2.6). The engine's loop, not only wire.CheckQueue.
+// its place, never left out (OMLP music 5.2, as play's versionId:
+// OMLP playing 2.6). The engine's loop, not only wire.CheckQueue.
 func TestQueueEntryVersionNamingNoCopy(t *testing.T) {
 	ctx := context.Background()
 	h := newFakeHost()
@@ -799,8 +799,8 @@ func TestQueueEntryVersionNamingNoCopy(t *testing.T) {
 }
 
 // previews on demand, under a ticket of their own that is no playback,
-// or under a playback's; lyrics with none (MSFP Media video 5.5 and
-// 5.6, MSFP Media music 6).
+// or under a playback's; lyrics with none (OMLP video 5.5 and
+// 5.6, OMLP music 6).
 func TestPreviewsAndLyrics(t *testing.T) {
 	ctx := context.Background()
 	h := filmHost()
@@ -908,7 +908,7 @@ func TestPreviewsAndLyrics(t *testing.T) {
 }
 
 // ASS tracks and their fonts, whole text tracks: served from the host,
-// rebuilt or checked on both sides (MSFP Media video 6.3 to 6.6).
+// rebuilt or checked on both sides (OMLP video 6.3 to 6.6).
 func TestASSAndFonts(t *testing.T) {
 	ctx := context.Background()
 	raw, err := os.ReadFile("wire/testdata/media/v0/video.json")
@@ -999,7 +999,7 @@ func TestASSAndFonts(t *testing.T) {
 }
 
 // A queue entry's delivery or remux media type the source doesn't make
-// refuses the request as the request's own would (MSFP Media music 5.2):
+// refuses the request as the request's own would (OMLP music 5.2):
 // 409 delivery-refused, 409 target-refused; it isn't left out.
 func TestQueueEntryRefusals(t *testing.T) {
 	ctx := context.Background()

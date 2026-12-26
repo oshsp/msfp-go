@@ -10,7 +10,7 @@ import (
 )
 
 // The scanner against the reader it replaced (encoding/json's Decoder,
-// token by token), with the double range of MSFP Media base 2.2 added
+// token by token), with the double range of OMLP base 2.2 added
 // to it: the same tree, or both refusing, for every body.
 
 // strictTreeDecoder is strictTree as it was before the scanner.
@@ -76,7 +76,7 @@ func readValue(dec *json.Decoder, depth int, nulls bool) (any, error) {
 		// question (keepExact), since a version list ignores entries
 		// that aren't (section 10.2) and unknown members are ignored
 		// whatever they hold. One outside a double's range is refused
-		// (MSFP Media base 2.2).
+		// (OMLP base 2.2).
 		if _, err := t.Float64(); err != nil {
 			return nil, ErrJSON
 		}

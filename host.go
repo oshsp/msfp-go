@@ -73,7 +73,7 @@ type Tx interface {
 	PutLibraryID(hostID, publicID string) error
 
 	// Sent says which of these title keys the peer was ever sent; a
-	// changes answer names in gone only those (MSFP Media listing 3.2).
+	// changes answer names in gone only those (OMLP listing 3.2).
 	Sent(peer string, keys []string) ([]string, error)
 	MarkSent(peer string, keys []string) error
 
@@ -102,7 +102,7 @@ type Tx interface {
 
 // ReadingTx is what a Tx implements, besides Tx, to keep a whole-list
 // reading's pages in storage as they come, apart from the peer's titles,
-// rather than in memory until its last page (MSFP Media listing 3.2: a
+// rather than in memory until its last page (OMLP listing 3.2: a
 // whole-list reading that fails halfway changes nothing), and to count
 // what is kept of a peer, so that its titles stay within
 // Config.MaxPeerTitles. The shipped stores implement it; without it, a
@@ -136,7 +136,7 @@ type GroupsTx interface {
 }
 
 // DownloadsTx is what a Tx implements, besides Tx, to keep downloads for
-// their late reports across restarts (MSFP Media playing 6): those
+// their late reports across restarts (OMLP playing 6): those
 // of peers here, and this server's on peers. The shipped stores
 // implement it; without it, downloads are kept in memory only, and a
 // restart forgets them (a late report then gets 410, or ErrNotFound).
@@ -187,8 +187,8 @@ type OwnChange struct {
 // leaves.
 //
 // A title is a *VideoTitle or a *MusicTitle. Films, episodes, extras and
-// tracks carry their copies, described as their files are (MSFP Media video
-// 3.2, MSFP Media music 3.3), so that a viewer's server lists them
+// tracks carry their copies, described as their files are (OMLP video
+// 3.2, OMLP music 3.3), so that a viewer's server lists them
 // as files of its own before anyone plays; each copy's ID is the host's
 // handle of it, the one Playback and Media are given. play takes the
 // title's copies as the catalog sends them (in the host's order, its preference; the version IDs
@@ -197,7 +197,7 @@ type OwnChange struct {
 // kind "extra"), listed in its libraries. Titles no public database names
 // are keyed under the local scheme ("movie/local/<opaque>"), with a name
 // (and a year, an image) of the host's; their opaque parts, and extras',
-// are made with Engine.OpaqueKeyPart or as MSFP Media listing 4.2 says.
+// are made with Engine.OpaqueKeyPart or as OMLP listing 4.2 says.
 type Catalog interface {
 	// Libraries lists the host's libraries; the operator offers some.
 	Libraries(ctx context.Context) ([]Library, error)
@@ -210,7 +210,7 @@ type Catalog interface {
 }
 
 // Images is what a Catalog implements, besides Catalog, when it shares
-// the images of its local titles (MSFP Media listing 4.4): the local
+// the images of its local titles (OMLP listing 4.4): the local
 // films, series, artists and albums whose Image it sets. Without it, no
 // image is given, whatever Image says.
 type Images interface {
@@ -249,11 +249,11 @@ type SeqBumper interface {
 var ErrTooOld = &Error{Code: "TooOld"}
 
 // Lyrics is what a Catalog implements, besides Catalog, when it shares
-// the lyrics of its tracks (MSFP Media music 6): the copies whose
+// the lyrics of its tracks (OMLP music 6): the copies whose
 // Lyrics says "plain" or "synced".
 type Lyrics interface {
 	// Lyrics gives a copy's lyrics (its handle), at most 8 sets, times in
-	// milliseconds (MSFP Media music 6). The engine cleans them as a
+	// milliseconds (OMLP music 6). The engine cleans them as a
 	// viewer's server keeps them (wire.ReadLyrics) before they leave.
 	// ErrNotFound for none.
 	Lyrics(ctx context.Context, peer PeerRef, copy string) ([]wire.Lyrics, error)
@@ -270,7 +270,7 @@ type Lyrics interface {
 type Playback interface {
 	// Describe gives what the catalog doesn't say of a copy: its fonts,
 	// the subtitle tracks it can't serve apart, the forms of those of
-	// formats MSFP Media video 5.4 doesn't list. The copy is resolved
+	// formats OMLP video 5.4 doesn't list. The copy is resolved
 	// within peer.Libraries, as Start's.
 	Describe(ctx context.Context, peer PeerRef, copy string) (CopyInfo, error)
 	// Start starts serving the copy for its purpose and delivery. Without

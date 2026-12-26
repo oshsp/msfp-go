@@ -213,7 +213,7 @@ func TestPlayRefusalsAndTickets(t *testing.T) {
 	if code := get(ans.Stream.URL); code != 200 {
 		t.Errorf("master: %d", code)
 	}
-	// A name no playlist gave yet: not served (MSFP Media fetching 1).
+	// A name no playlist gave yet: not served (OMLP fetching 1).
 	if code := get(base + "seg0.m4s"); code != 404 {
 		t.Errorf("a segment before its playlist: %d", code)
 	}
@@ -310,7 +310,7 @@ func TestLimitsAtOnce(t *testing.T) {
 	}
 }
 
-// Every ending of MSFP Media playing 5, each telling both sides.
+// Every ending of OMLP playing 5, each telling both sides.
 func TestPlaybackEndings(t *testing.T) {
 	ctx := context.Background()
 	clockA := newClock(time.Now().Unix())
@@ -535,7 +535,7 @@ func TestOwnPlaylistChecked(t *testing.T) {
 }
 
 // Every fetch of a playlist under one ticket gives the same playlist
-// (MSFP Media fetching 3.1): the first served is kept, whatever the host
+// (OMLP fetching 3.1): the first served is kept, whatever the host
 // makes after.
 func TestPlaylistSameEachFetch(t *testing.T) {
 	ctx := context.Background()
@@ -641,7 +641,7 @@ func TestStatesAndCuts(t *testing.T) {
 // The viewer's side tells the owning server where its viewer is at the
 // first report, at once on a pause or a resume, and every progressSeconds
 // the owning server gave (here 45) while the host reports, never more
-// often (MSFP Media playing 3); nothing once the host stops reporting.
+// often (OMLP playing 3); nothing once the host stops reporting.
 // The owning server ends a playback at twice its interval unused.
 func TestProgressPace(t *testing.T) {
 	ctx := context.Background()
@@ -740,7 +740,7 @@ func TestStopPlaybackReason(t *testing.T) {
 
 // Play's errors: what lasts says itself (here, B's key lost toward A,
 // which never moved to it); only no answer, or none signed, is busy now
-// (MSFP Media playing 2.5).
+// (OMLP playing 2.5).
 func TestPlayErrorsToldApart(t *testing.T) {
 	ctx := context.Background()
 	clock := newClock(1800000000)
@@ -770,7 +770,7 @@ func TestPlayErrorsToldApart(t *testing.T) {
 }
 
 // The pairing ending while a playback starts ends it as the pairing's
-// end, not as a copy no longer shared (MSFP Media playing 5).
+// end, not as a copy no longer shared (OMLP playing 5).
 func TestPairingEndsWhilePlayStarts(t *testing.T) {
 	ctx := context.Background()
 	h := filmHost()
@@ -810,7 +810,7 @@ func musicTrack(key, copy string) *msfp.MusicTitle {
 // host's failure: without delivery, a copy outside the baseline (here no
 // colour stated, so not known BT.709) must be transcoded; a host that
 // says remux is stopped, and the peer gets a 500, never the method
-// (MSFP Media playing 2.3, 2.7).
+// (OMLP playing 2.3, 2.7).
 func TestStartedMethodAsDecided(t *testing.T) {
 	ctx := context.Background()
 	h := filmHost()
@@ -838,7 +838,7 @@ func TestStartedMethodAsDecided(t *testing.T) {
 	}
 }
 
-// A title sent to the peer and then removed: 404 gone (MSFP Media playing
+// A title sent to the peer and then removed: 404 gone (OMLP playing
 // 2.2 step 3, base 4); one never sent to it (in a library not offered, or
 // never held): 404 not-found, so it learns of none.
 func TestPlayOfTitleNoLongerHeld(t *testing.T) {
@@ -876,7 +876,7 @@ func TestPlayOfTitleNoLongerHeld(t *testing.T) {
 }
 
 // image, previews and lyrics of a title sent to the peer and then
-// removed: 404 gone, as play (MSFP Media base 4), and the viewer reads
+// removed: 404 gone, as play (OMLP base 4), and the viewer reads
 // the titles again; of one never sent: 404 not-found.
 func TestGoneBeyondPlay(t *testing.T) {
 	ctx := context.Background()
@@ -934,7 +934,7 @@ func TestGoneBeyondPlay(t *testing.T) {
 	}
 }
 
-// Endings are enforced at use, not only by the sweep (MSFP Media playing
+// Endings are enforced at use, not only by the sweep (OMLP playing
 // 5): a playback past its idle limit gets 410 at its next progress (which
 // doesn't revive it) and 404 at its next media request; a download past
 // its 24 hours, 404.
@@ -995,7 +995,7 @@ func TestEndingsAtUse(t *testing.T) {
 	}
 }
 
-// The play cap of MSFP Media playing 2.2 step 6 is handed to the host for
+// The play cap of OMLP playing 2.2 step 6 is handed to the host for
 // a play only; a download's speed is paced instead.
 func TestCapForPlayOnly(t *testing.T) {
 	ctx := context.Background()

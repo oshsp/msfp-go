@@ -19,17 +19,17 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// The image of a local title (MSFP Media listing 4.4, MSFP Media fetching
+// The image of a local title (OMLP listing 4.4, OMLP fetching
 // 3.4 and 4.2): the image call, served with a ticket of its own that opens
 // that image only for 10 minutes, and asked for as a viewer, the image
 // checked and re-encoded before the host gets it.
 //
-// The short tickets of MSFP Media fetching 4.2, of an image call and of a
+// The short tickets of OMLP fetching 4.2, of an image call and of a
 // previews call (previews.go), are kept here, apart from playbacks'.
 
 const callImage = "image"
 
-// imageTicketTime is how long an image ticket works (MSFP Media fetching
+// imageTicketTime is how long an image ticket works (OMLP fetching
 // 4.2).
 const imageTicketTime = 10 * time.Minute
 
@@ -122,9 +122,9 @@ func (e *Engine) sharedImage(ctx context.Context, p *PeerRecord, key string) (t 
 	return t, true, nil
 }
 
-// image answers a paired peer's image call (MSFP Media listing 4.4):
+// image answers a paired peer's image call (OMLP listing 4.4):
 // a ticket of its own for a local title's image: the caller builds its
-// URL, <stream root><ticket>/image (MSFP Media listing 4.4).
+// URL, <stream root><ticket>/image (OMLP listing 4.4).
 func (e *Engine) image(req *request) response {
 	p := req.peer
 	if p == nil || p.State != Paired {
@@ -146,7 +146,7 @@ func (e *Engine) image(req *request) response {
 		e.log.Warn("msfp: the host's title couldn't be read for its image", "error", failed)
 		return refuse(probInternal)
 	case status == http.StatusNotFound && problemType(problem) == probNotFound && asked != "" && !held:
-		// A title no longer sent to it: gone if it was (MSFP Media base 4).
+		// A title no longer sent to it: gone if it was (OMLP base 4).
 		return e.notHeld(ctx, p, asked)
 	case status != http.StatusOK:
 		return refuse(problemType(problem))
@@ -163,7 +163,7 @@ func (e *Engine) image(req *request) response {
 }
 
 // serveImage serves an image ticket's one URL, <ticket>/image, checked
-// as every media request is (MSFP Media fetching 2), and the host's image
+// as every media request is (OMLP fetching 2), and the host's image
 // checked before it leaves: what a peer would refuse isn't sent. false
 // when ticket isn't an image ticket.
 func (e *Engine) serveImage(w http.ResponseWriter, r *http.Request, ticket, name string) bool {
@@ -191,7 +191,7 @@ func (e *Engine) serveImage(w http.ResponseWriter, r *http.Request, ticket, name
 		return true
 	}
 	// The pairing ended, or the title is no longer shared with it: the
-	// ticket works no more (MSFP Media fetching 4.2).
+	// ticket works no more (OMLP fetching 4.2).
 	t, _, err := e.sharedImage(ctx, p, it.key)
 	if err != nil || t == nil {
 		notFound()
@@ -224,7 +224,7 @@ func (e *Engine) serveImage(w http.ResponseWriter, r *http.Request, ticket, name
 
 // TitleImage asks a peer for the image of one of its local titles kept
 // here (a film, a series, an artist or an album whose description says
-// it has one: MSFP Media listing 4.4), fetches it under the answer's
+// it has one: OMLP listing 4.4), fetches it under the answer's
 // ticket, checks it (wire.CheckImage) and re-encodes it, so that only
 // its pixels reach this server's people. It gives the image and its
 // format, wire.ImageJPEG or wire.ImagePNG. The host keeps it, marked as
@@ -341,7 +341,7 @@ func (e *Engine) reencodeImage(img []byte, format string) ([]byte, error) {
 }
 
 // peerStreamRoot is a peer's stream root: its address, its prefix and
-// the stream route (MSFP Media fetching 1).
+// the stream route (OMLP fetching 1).
 func (e *Engine) peerStreamRoot(p *PeerRecord) string {
 	prefix := strings.TrimSuffix(cmp.Or(p.Base, defaultBase), "/api/v1/federation/")
 	return p.Address + prefix + streamRoute

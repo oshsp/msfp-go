@@ -208,7 +208,7 @@ func TestReadFailureRefused(t *testing.T) {
 // reading that would pass it fails, and the next reading is whole; a
 // whole reading comes at least daily, so what gone never named is
 // dropped; a whole list is staged in the store as it comes, and a
-// reading that fails halfway changes nothing (MSFP Media listing 3.2).
+// reading that fails halfway changes nothing (OMLP listing 3.2).
 func TestPeerTitlesBounded(t *testing.T) {
 	ctx := context.Background()
 	clock := newClock(time.Now().Unix())

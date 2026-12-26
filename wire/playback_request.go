@@ -6,18 +6,18 @@ import (
 	"strconv"
 )
 
-// play's request (MSFP Media playing 2.1, 2.2 and 2.7, MSFP Media video
+// play's request (OMLP playing 2.1, 2.2 and 2.7, OMLP video
 // 5.1): what a viewer's server asks to be served, and how an owning
 // server reads it, refusing what step 1 of section 2.2 refuses.
 
-// The purposes of a playback (MSFP Media playing 1).
+// The purposes of a playback (OMLP playing 1).
 const (
 	PurposePlay     = "play"
 	PurposeDownload = "download"
 	PurposeScan     = "scan"
 )
 
-// The deliveries a play asks for (MSFP Media playing 2.7); none means the
+// The deliveries a play asks for (OMLP playing 2.7); none means the
 // baseline.
 const (
 	DeliveryFile      = "file"
@@ -25,30 +25,30 @@ const (
 	DeliveryTranscode = "transcode"
 )
 
-// The methods of a play answer (MSFP Media playing 2.3).
+// The methods of a play answer (OMLP playing 2.3).
 const (
 	MethodDirect    = "direct"
 	MethodRemux     = "remux"
 	MethodTranscode = "transcode"
 )
 
-// The protocols of a play answer (MSFP Media playing 2.3).
+// The protocols of a play answer (OMLP playing 2.3).
 const (
 	ProtocolHLS  = "hls"
 	ProtocolFile = "file"
 )
 
-// Bounds of play's numbers (MSFP Media playing 2.1, MSFP Media video 5.1).
+// Bounds of play's numbers (OMLP playing 2.1, OMLP video 5.1).
 const (
 	MaxPositionMs = 8_640_000_000 // 100 days
 	MaxKbps       = 10_000_000
 )
 
-// ChannelSteps are the values of a transcode's audioChannels (MSFP Media playing
+// ChannelSteps are the values of a transcode's audioChannels (OMLP playing
 // 2.7).
 var ChannelSteps = []int{2, 6, 8}
 
-// The segment formats of HLS (MSFP Media playing 2.7): a remux names one
+// The segment formats of HLS (OMLP playing 2.7): a remux names one
 // as its media type's subtype, video/<sub> or, for a copy with no video,
 // audio/<sub>. Another well-formed media type is refused with 409
 // target-refused.
@@ -57,7 +57,7 @@ const (
 	SegmentsMP4 = "mp4"  // fragmented MP4 segments
 )
 
-// The baseline every viewer's server plays (MSFP Media playing 2.7): what
+// The baseline every viewer's server plays (OMLP playing 2.7): what
 // the owning server serves without delivery, and the values of the
 // transcode targets left out. A copy with no video's baseline is
 // BaselineAudio alone.
@@ -68,11 +68,11 @@ const (
 )
 
 // CodecCopy is the value of a transcode's videoCodec or audioCodec that
-// serves that stream unchanged (MSFP Media playing 2.7): a closed
+// serves that stream unchanged (OMLP playing 2.7): a closed
 // mechanic, not a registry token.
 const CodecCopy = "copy"
 
-// The range of a transcode's picture (MSFP Media playing 2.7): sdr
+// The range of a transcode's picture (OMLP playing 2.7): sdr
 // (tone-mapped to SDR, 8-bit, BT.709), the default, or keep (the copy's
 // transfer and primaries kept, 10-bit; HDR10+ kept where the codec
 // carries it).
@@ -97,8 +97,8 @@ func refusedDelivery(why string) *PlayRefusal { return &PlayRefusal{409, Problem
 
 func refusedTarget(why string) *PlayRefusal { return &PlayRefusal{409, ProblemTargetRefused, why} }
 
-// TranscodeTargets are a play's transcode object (MSFP Media playing 2.7,
-// MSFP Media video 5.1). The codecs are registry tokens, or CodecCopy for a
+// TranscodeTargets are a play's transcode object (OMLP playing 2.7,
+// OMLP video 5.1). The codecs are registry tokens, or CodecCopy for a
 // stream served unchanged; Range is RangeSDR or RangeKeep. Each target
 // left out takes the baseline's value: Serve gives the targets the
 // owning server makes.
@@ -112,7 +112,7 @@ type TranscodeTargets struct {
 	BurnSubtitle   string `json:"burnSubtitle,omitempty"`
 }
 
-// Sized says whether t names a download's size (MSFP Media playing 6):
+// Sized says whether t names a download's size (OMLP playing 6):
 // maxHeight, maxBitrateKbps or both.
 func (t TranscodeTargets) Sized() bool { return t.MaxHeight != 0 || t.MaxBitrateKbps != 0 }
 
@@ -138,14 +138,14 @@ type PlayRequest struct {
 	AudioTrack      string            `json:"audioTrack,omitempty"`
 	VersionID       string            `json:"versionId,omitempty"`
 	// Replaces is the playback ID of a live playback of this caller that
-	// this one replaces (MSFP Media playing 2.3): on a 200 answer the
+	// this one replaces (OMLP playing 2.3): on a 200 answer the
 	// source ends it, and the carrier's limits count both as one.
 	Replaces string `json:"replaces,omitempty"`
-	// Capabilities is the device's capability list (MSFP Media playing
+	// Capabilities is the device's capability list (OMLP playing
 	// 2.8), from a player to its own source only: ReadPlay refuses it, as
 	// MSFP does; a PlayReader with Capabilities reads it.
 	Capabilities *Capabilities `json:"capabilities,omitempty"`
-	// Queue is music's (MSFP Media music 5.2), as a viewer's server sends
+	// Queue is music's (OMLP music 5.2), as a viewer's server sends
 	// it; ReadPlay leaves it to CheckQueue.
 	Queue []QueueAsk `json:"queue,omitempty"`
 
@@ -156,7 +156,7 @@ type PlayRequest struct {
 }
 
 // TrackIDsOK says whether the request's track IDs have their forms, as
-// step 4 of MSFP Media playing 2.2 checks them once the copy is chosen:
+// step 4 of OMLP playing 2.2 checks them once the copy is chosen:
 // audioTrack a<n>, transcode.burnSubtitle s<n>; n from 0 to 999 without
 // leading zeros.
 func (r PlayRequest) TrackIDsOK() bool {
@@ -174,13 +174,13 @@ func (r PlayRequest) TrackIDsOK() bool {
 	return true
 }
 
-// KnownDelivery says whether d is a delivery of MSFP Media playing 2.7's
+// KnownDelivery says whether d is a delivery of OMLP playing 2.7's
 // list: file, remux or transcode.
 func KnownDelivery(d string) bool {
 	return d == DeliveryFile || d == DeliveryRemux || d == DeliveryTranscode
 }
 
-// PurposeAllows is MSFP Media playing 2.7's table of purpose and delivery:
+// PurposeAllows is OMLP playing 2.7's table of purpose and delivery:
 // a play takes any delivery or none; a download file, or a transcode with
 // a size (TranscodeTargets.Sized); a scan file only. A delivery that is a
 // token not of the list is allowed here, whatever the purpose: it is
@@ -200,7 +200,7 @@ func PurposeAllows(purpose, delivery string, t *TranscodeTargets) bool {
 	return false
 }
 
-// BitrateCap is the cap of MSFP Media playing 2.2, step 6, for a play: the
+// BitrateCap is the cap of OMLP playing 2.2, step 6, for a play: the
 // lowest non-zero of the request's maxBitrateKbps and its transcode's,
 // the owning server's own cap and the pairing's bitrateKbps; 0, no cap,
 // without any. A download's and a scan's aren't capped so (sections 7
@@ -220,12 +220,12 @@ func (r PlayRequest) BitrateCap(own, pairing int) int {
 }
 
 // playMembers are the members of play's request the language and video
-// know: null in any of them, anywhere, refuses the request (MSFP Media
+// know: null in any of them, anywhere, refuses the request (OMLP
 // base 2.2).
 var playMembers = []string{"title", "purpose", "delivery", "mediaType", "transcode", "audioRenditions",
 	"startPositionMs", "maxBitrateKbps", "audioTrack", "versionId", "replaces", "capabilities"}
 
-// ReadPlay reads play's request as MSFP reads it (MSFP Media playing
+// ReadPlay reads play's request as MSFP reads it (OMLP playing
 // 2): a PlayReader of the purposes play, download and scan, refusing a
 // capability list (400).
 func ReadPlay(body []byte, playable func(title string) bool) (PlayRequest, error) {
@@ -243,7 +243,7 @@ type PlayReader struct {
 	Capabilities bool
 }
 
-// Read reads play's request as step 1 of MSFP Media playing 2.2 checks
+// Read reads play's request as step 1 of OMLP playing 2.2 checks
 // it: an I-JSON object; title a key Playable says play takes; purpose of
 // the carrier's list; delivery a token and mediaType a media type (base
 // 3), mediaType with delivery remux only, and then required; a transcode
@@ -257,7 +257,7 @@ type PlayReader struct {
 // subtitleLanguage, subtitleTrack). Track IDs are checked later, at step
 // 4 (TrackIDsOK); a delivery or a target the source doesn't make, at
 // step 7 (Serve); a music track's burnSubtitle is ignored, whatever it
-// holds (MSFP Media music 5). Music's queue is left to CheckQueue.
+// holds (OMLP music 5). Music's queue is left to CheckQueue.
 func (pr PlayReader) Read(body []byte) (PlayRequest, error) {
 	o, err := requestObject(body, playMembers)
 	if err != nil {
@@ -332,7 +332,7 @@ func (pr PlayReader) Read(body []byte) (PlayRequest, error) {
 		return r, badPlay("purpose " + r.Purpose + " doesn't take that delivery")
 	}
 	// A track's burnSubtitle is ignored, whatever it holds: there is no
-	// picture to burn it into (MSFP Media music 5).
+	// picture to burn it into (OMLP music 5).
 	if r.Transcode != nil && IsMusicKey(r.Title, "track") {
 		r.Transcode.BurnSubtitle, r.badBurn = "", false
 	}
@@ -340,7 +340,7 @@ func (pr PlayReader) Read(body []byte) (PlayRequest, error) {
 }
 
 // readDelivery reads delivery, mediaType and transcode into r: a
-// request's, or a queue entry's own (MSFP Media music 5.2).
+// request's, or a queue entry's own (OMLP music 5.2).
 func (o members) readDelivery(r *PlayRequest) error {
 	var have bool
 	var err error
@@ -373,7 +373,7 @@ func (o members) readDelivery(r *PlayRequest) error {
 	return nil
 }
 
-// readTargets reads a transcode object (MSFP Media playing 2.7, MSFP Media video
+// readTargets reads a transcode object (OMLP playing 2.7, OMLP video
 // 5.1): the codecs and the range tokens, the numbers of their
 // values, else refused (400); a codec or a range the owning server
 // doesn't make is refused at step 7 (Serve). empty says burnSubtitle
@@ -430,7 +430,7 @@ func readTargets(v any) (t TranscodeTargets, empty bool, err error) {
 type members map[string]any
 
 // requestObject reads body as a request's object: I-JSON, an object,
-// with no null anywhere in the members known (MSFP Media base 2.2).
+// with no null anywhere in the members known (OMLP base 2.2).
 func requestObject(body []byte, known []string) (members, error) {
 	tree, err := strictTree(body, true)
 	if err != nil {
@@ -488,7 +488,7 @@ func (o members) integer(name string, top int64) (int64, error) {
 	return n, nil
 }
 
-// integerOf reads an MSFP integer (MSFP Media base 2.2): a JSON number
+// integerOf reads an MSFP integer (OMLP base 2.2): a JSON number
 // without fraction or exponent, within ±(2^53 − 1).
 func integerOf(v any) (int64, bool) {
 	n, ok := v.(json.Number)

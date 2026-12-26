@@ -69,7 +69,7 @@ func (s *hostile) play(t *testing.T) msfp.RemotePlayback {
 		t.Fatal(err)
 	}
 	// The playlists first: the owning server serves only the names they
-	// give (MSFP Media fetching 1).
+	// give (OMLP fetching 1).
 	for _, p := range []msfp.MediaPath{{Kind: msfp.MediaMaster}, {Kind: msfp.MediaPlaylist, Name: "v0.m3u8"}} {
 		if err := s.b.eng.Fetch(context.Background(), pb.ID, p, "", &sink{}); err != nil {
 			t.Fatal(err)
@@ -163,7 +163,7 @@ func TestRelayHostilePeer(t *testing.T) {
 		t.Errorf("a 206 of another range: %v", err)
 	}
 	// For a segment, unlike the file, an unknown total is fine; and a 200
-	// to a range is the whole segment, accepted (MSFP Media fetching 2.1).
+	// to a range is the whole segment, accepted (OMLP fetching 2.1).
 	s.set("seg0.m4s", func(h http.Header, b []byte) []byte { h.Set("Content-Range", "bytes 2-5/*"); return b })
 	if out, err := fetch(seg, "bytes=2-5"); err != nil || out.status != 206 || string(out.body) != "2345" {
 		t.Errorf("a segment's 206 of unknown total: %v %+v", err, out)
@@ -266,7 +266,7 @@ func TestHostilePlayAnswers(t *testing.T) {
 	}
 }
 
-// The cases of MSFP Media's vectors (fetching.json's hls, video.json's
+// The cases of OMLP's vectors (fetching.json's hls, video.json's
 // webvtt and pgs), through a relay: what a peer's playlists, WebVTT and
 // PGS parts become on the way to the viewer.
 func TestMediaVectorsThroughRelay(t *testing.T) {
@@ -341,7 +341,7 @@ func TestMediaVectorsThroughRelay(t *testing.T) {
 
 // A relayed file keeps the copy's type only when it is a video/ or
 // audio/ one, never a page; every media answer carries nosniff and a
-// sandboxing CSP (MSFP Media fetching 3).
+// sandboxing CSP (OMLP fetching 3).
 func TestRelayedTypesAndHeaders(t *testing.T) {
 	ctx := context.Background()
 	h := filmHost()

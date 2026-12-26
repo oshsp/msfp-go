@@ -4,12 +4,12 @@ import "net/http"
 
 // Problems: the types of a problem document, with their status, a title
 // (titles are examples; callers branch on the type) and whether the
-// refusal is final or temporary. The language's own are MSFP Media
+// refusal is final or temporary. The language's own are OMLP
 // base 4's; MSFP adds, as a carrier, its own (MSFP core section 8.2):
 // not-supported, rotation-refused, stream-limit-reached and
 // rate-limited.
 const (
-	// MSFP Media base 4: the language's refusals.
+	// OMLP base 4: the language's refusals.
 	ProblemInvalid         = "invalid-request"
 	ProblemNotFound        = "not-found"
 	ProblemGone            = "gone"
@@ -33,7 +33,7 @@ type problem struct {
 	status    int
 	title     string
 	temporary bool
-	language  bool // MSFP Media's, not MSFP's own
+	language  bool // OMLP's, not MSFP's own
 }
 
 var problems = map[string]problem{
@@ -56,7 +56,7 @@ var problems = map[string]problem{
 }
 
 // Problem is a problem type's status and title; false for a type neither
-// MSFP Media nor MSFP lists.
+// OMLP nor MSFP lists.
 func Problem(typ string) (status int, title string, ok bool) {
 	p, ok := problems[typ]
 	return p.status, p.title, ok
@@ -67,11 +67,11 @@ func Problem(typ string) (status int, title string, ok bool) {
 // one and for a type not listed.
 func Temporary(typ string) bool { return problems[typ].temporary }
 
-// LanguageProblem says whether typ is one of MSFP Media's own refusals
+// LanguageProblem says whether typ is one of OMLP's own refusals
 // (base 4), not a carrier's: a carrier's type is never one of them.
 func LanguageProblem(typ string) bool { return problems[typ].language }
 
-// What a refusal means to its caller (Meaning), as MSFP Media base 4 and
+// What a refusal means to its caller (Meaning), as OMLP base 4 and
 // playing 2.5 read it.
 const (
 	MeansBadAsk      = "bad ask"      // 400: gives up
@@ -85,11 +85,11 @@ const (
 )
 
 // Meaning is what a refusal of status and type means to its caller
-// (MSFP Media base 4; for play, playing 2.5): a type the table lists,
+// (OMLP base 4; for play, playing 2.5): a type the table lists,
 // with its own status, means what the table says; any other is read by
 // its status alone: 400 a bad ask, 404 not found, 410 no such playback,
 // 429, 500 and 503 temporary, and a 409 of play (onPlay) busy now; but
-// on play a 500 is read as not playable (MSFP Media base 4, playing 2.5). A
+// on play a 500 is read as not playable (OMLP base 4, playing 2.5). A
 // carrier's own types are read so too, but MSFP's not-supported and
 // rotation-refused, whose meanings are MSFP's (MeansOther here).
 func Meaning(status int, typ string, onPlay bool) string {
@@ -132,10 +132,10 @@ func Meaning(status int, typ string, onPlay bool) string {
 }
 
 // MaxInstead is how many entries of a refusal's instead a caller reads
-// (MSFP Media base 4).
+// (OMLP base 4).
 const MaxInstead = 4
 
-// Instead is an entry of a refusal's instead (MSFP Media base 4, on
+// Instead is an entry of a refusal's instead (OMLP base 4, on
 // delivery-refused and target-refused): the members of a play request
 // that name what to serve, which the source would serve of the same copy
 // and track, for the same purpose. It is a hint: a play asking for it
@@ -198,7 +198,7 @@ const (
 	TellsBusy        = "busy now"     // any other 409, 429, 503, an unsigned refusal
 )
 
-// PlayRefusalReading is what a caller makes of a refused play (MSFP Media
+// PlayRefusalReading is what a caller makes of a refused play (OMLP
 // playing 2.5, base 4): what it tells the viewer; DropTitle for gone (the
 // title dropped, the titles read again); Instead, on delivery-refused and
 // target-refused (ReadInstead); RetryAfter, on a refusal read as busy

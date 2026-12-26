@@ -59,11 +59,11 @@ func TestStrictJSONVectors(t *testing.T) {
 	}
 }
 
-// The cases of MSFP Media base 2.1 and 2.2 (msfp-media's base.json):
+// The cases of OMLP base 2.1 and 2.2 (omlp's base.json):
 // json through DecodeJSON, as a request whose members are all unknown,
 // and DecodeEntry, which reads every member, null as left out;
 // integers in an integer field; base64url through Decode64. The engine
-// reads no hex nor decimal text of MSFP Media's, so hex and decimals
+// reads no hex nor decimal text of OMLP's, so hex and decimals
 // have no reader here.
 func TestMediaBaseVectors(t *testing.T) {
 	var v struct {
@@ -117,7 +117,7 @@ func TestMediaBaseVectors(t *testing.T) {
 // A number that isn't an integer is refused only where an integer is
 // read: in an integer field, a list or a map of them, or behind a
 // pointer; an unknown member holding one is ignored like any other
-// (MSFP Media base 2.2).
+// (OMLP base 2.2).
 func TestNumbersOutsideIntegers(t *testing.T) {
 	var into struct {
 		N    int             `json:"n"`
@@ -139,7 +139,7 @@ func TestNumbersOutsideIntegers(t *testing.T) {
 	}
 }
 
-// null is never a valid value (MSFP Media base 2.2): refused anywhere in a
+// null is never a valid value (OMLP base 2.2): refused anywhere in a
 // request's known members, at the top of an answer; inside an answer,
 // read as left out. In a request's unknown members, ignored like any
 // other value. Marshal never writes one.

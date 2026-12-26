@@ -13,7 +13,7 @@ import (
 	"github.com/oshsp/msfp-go/wire"
 )
 
-// baseline makes the baseline of a copy (MSFP Media playing 2.7), as
+// baseline makes the baseline of a copy (OMLP playing 2.7), as
 // req.Served says (a transcode, or a remux when both streams are copied): the picture to H.264 High 4.1, 8-bit
 // 4:2:0, tagged BT.709, unless it is copied; the audio track played to
 // AAC-LC stereo at 48 kHz, unless it is copied; under a play's cap

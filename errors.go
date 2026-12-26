@@ -68,18 +68,18 @@ var (
 	// ErrPlaybackStopped: the playback is over.
 	ErrPlaybackStopped = &Error{Code: "PlaybackStopped"}
 	// ErrDeliveryRefused: the owning server won't serve the delivery
-	// asked of that copy, as such (MSFP Media playing 2.5): ask again with
+	// asked of that copy, as such (OMLP playing 2.5): ask again with
 	// another delivery (Instead names those it would serve, when it says),
 	// or without one.
 	ErrDeliveryRefused = &Error{Code: "DeliveryRefused"}
 	// ErrTargetRefused: the owning server doesn't make a target the play
 	// names: a remux's media type, a transcode codec, a range, a copy the
-	// segment format can't carry, a subtitle to burn (MSFP Media playing
+	// segment format can't carry, a subtitle to burn (OMLP playing
 	// 2.5): ask again with other targets (Instead), another delivery, or
 	// without one.
 	ErrTargetRefused = &Error{Code: "TargetRefused"}
 	// ErrGone: the peer held the title for this server and no longer
-	// does (MSFP Media base 4): drop it; its titles are read again.
+	// does (OMLP base 4): drop it; its titles are read again.
 	ErrGone = &Error{Code: "Gone"}
 	// ErrCopyChanged: a restart's copy isn't the one being read any more
 	// (another etag): its bytes can't follow; read the title again.
@@ -141,7 +141,7 @@ var (
 	ErrInternal            = &Error{Code: "Internal"}            // anything else; logged, never shown to a peer
 )
 
-// problemType is a problem document's type, as MSFP Media base 4 and
+// problemType is a problem document's type, as OMLP base 4 and
 // MSFP core section 8.2 list them (wire.Problem gives their statuses and
 // titles).
 type problemType string
@@ -198,14 +198,14 @@ func refusalError(status int, typ string) error {
 	return ErrUnreachable.with(errors.New("an unexpected status"))
 }
 
-// insteadErr carries what a refusal's instead names (MSFP Media base 4).
+// insteadErr carries what a refusal's instead names (OMLP base 4).
 type insteadErr struct{ list []wire.Instead }
 
 func (e *insteadErr) Error() string { return "the peer names what it would serve instead" }
 
 // Instead is what a peer's delivery-refused or target-refused of a play
 // names that it would serve instead, of the same copy and track for the
-// same purpose (MSFP Media base 4): at most 4, each the delivery with
+// same purpose (OMLP base 4): at most 4, each the delivery with
 // its media type or targets ("" delivery: the baseline). A hint: a play
 // asking for one may still be refused. None for any other error.
 func Instead(err error) []wire.Instead {

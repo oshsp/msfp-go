@@ -8,13 +8,13 @@ import (
 	"testing"
 )
 
-// musicCase is a case of MSFP Media's vectors/v0/music.json.
+// musicCase is a case of OMLP's vectors/v0/music.json.
 type musicCase struct {
 	Name, Kind, Text, Request, Output string
 	Valid                             bool
 }
 
-// The cases of MSFP Media's vectors/v0/music.json: keys, what a caller keeps of each
+// The cases of OMLP's vectors/v0/music.json: keys, what a caller keeps of each
 // title (local ones included), the queue of a play, and the lyrics call.
 func TestMusicVectors(t *testing.T) {
 	var v struct {
@@ -194,7 +194,7 @@ func TestQueueURLs(t *testing.T) {
 		t.Error("an album's play took a queue check")
 	}
 	// A remux to a media type a track's remux doesn't take is a target
-	// the source doesn't make (MSFP Media playing 2.2, step 7).
+	// the source doesn't make (OMLP playing 2.2, step 7).
 	_, err := CheckQueue("track/local/T1", json.RawMessage(`[{"title":"track/local/T2","delivery":"remux","mediaType":"video/mp4"}]`))
 	if r, ok := err.(*PlayRefusal); !ok || r.Problem != ProblemTargetRefused {
 		t.Errorf("a queued remux to video/mp4: %v, want target-refused", err)

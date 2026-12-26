@@ -24,12 +24,12 @@ none of the protocol itself.
   v0.8.0 and later speak the revised draft; v0.7.1 and before speak the
   draft before it, and servers on the two don't pair.
 - The media language MSFP carries between servers:
-  [MSFP Media](https://github.com/oshsp/msfp-media) version 0 (titles,
+  [OMLP](https://github.com/oshsp/omlp) version 0 (titles,
   copies, listing, playing, fetching), split out of MSFP by proposal 19.
   The language's rules (`wire`'s keys, copies, `Serve`, play's request
   and answer, refusals) cite it; the federation's (pairing, limits, what
   is shared, scans) cite MSFP. A host that serves its own players with
-  MSFP Media may use `wire`'s readers for them too (`wire.PlayReader`
+  OMLP may use `wire`'s readers for them too (`wire.PlayReader`
   with `Capabilities`, `wire.ReadTitlesRequest`); the engine itself only
   speaks MSFP.
   The [changelog](CHANGELOG.md) says what hosts change.
@@ -327,14 +327,14 @@ The test vectors under [wire/testdata](wire/testdata) come from the
 specs' `vectors/`, copied as they are: `wire/testdata/msfp/v0/` is
 [msfp-spec's](https://github.com/oshsp/msfp-spec/tree/main/vectors)
 `vectors/v0/` (MSFP's own cases), `wire/testdata/media/v0/` is
-[msfp-media's](https://github.com/oshsp/msfp-media/tree/main/vectors)
-`vectors/v0/` (MSFP Media's), and `wire/testdata/test-draft-strict.json`
+[omlp's](https://github.com/oshsp/omlp/tree/main/vectors)
+`vectors/v0/` (OMLP's), and `wire/testdata/test-draft-strict.json`
 msfp-spec's `vectors/history/test-draft-strict.json`. To refresh them,
 copy those files from checkouts of both and run the tests:
 
 ```sh
 cp ../msfp-spec/vectors/v0/*.json wire/testdata/msfp/v0/
-cp ../msfp-media/vectors/v0/*.json wire/testdata/media/v0/
+cp ../omlp/vectors/v0/*.json wire/testdata/media/v0/
 cp ../msfp-spec/vectors/history/test-draft-strict.json wire/testdata/
 go test ./...
 ```
