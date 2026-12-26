@@ -3,7 +3,7 @@ package describe
 import (
 	"testing"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The codecs builder, from records and from ffprobe's fields alone,

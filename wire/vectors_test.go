@@ -15,7 +15,7 @@ import (
 	"time"
 )
 
-// MSFP's version 0 test vectors (https://github.com/msfp-io/msfp-spec,
+// MSFP's version 0 test vectors (https://github.com/oshsp/msfp-spec,
 // vectors/v0/), copied as they are in testdata/msfp/v0/: recomputed here with
 // the code, so the code keeps speaking the protocol they describe. The
 // exchanges of a server that can't be called are read in

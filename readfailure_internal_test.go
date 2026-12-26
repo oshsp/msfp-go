@@ -8,7 +8,7 @@ import (
 	"net"
 	"testing"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // What the previous draft's pages look like, and what isn't enough to

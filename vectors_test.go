@@ -14,9 +14,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/memory"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/memory"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The vectors of MSFP core section 17 (msfp-spec's vectors/v0/, copied in

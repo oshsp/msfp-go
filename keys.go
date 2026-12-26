@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // This server's changes of key (MSFP core section 12).

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/memory"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/memory"
 )
 
 // A transaction that fails keeps nothing; one that succeeds keeps all;

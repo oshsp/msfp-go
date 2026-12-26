@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // baseline makes the baseline of a copy (MSFP Media playing 2.7), as

@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Peers' changes of key, here (MSFP core sections 9.3, 9.4, 12.3 and

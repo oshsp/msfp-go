@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/jsonfile"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/jsonfile"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Changes of key (MSFP core section 12), between engines on one fake

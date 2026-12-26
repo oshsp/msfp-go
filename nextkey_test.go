@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // The next key (core section 12.5): its fingerprint shown, its seed on

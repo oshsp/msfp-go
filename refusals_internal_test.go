@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // A peer's signed refusal as the engine's error (engine.md section 6):

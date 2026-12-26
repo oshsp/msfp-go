@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Media, on the owning side (MSFP Media fetching 1 to 4.2, MSFP Media video

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Limits on the calls peers make here, and what this server's own calls

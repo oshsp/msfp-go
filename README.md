@@ -2,7 +2,7 @@
 
 # msfp-go
 
-The MSFP engine for Go. [MSFP](https://github.com/msfp-io/msfp-spec), the
+The MSFP engine for Go. [MSFP](https://github.com/oshsp/msfp-spec), the
 Media Server Federation Protocol, lets media servers share their libraries
 with each other: one server's people browse and play titles another server
 holds, through their own server. Two operators pair their servers by hand,
@@ -17,14 +17,14 @@ time asks (key rotations, address moves, retries). Your server implements
 storage, catalog, playback and media through a few interfaces; it writes
 none of the protocol itself.
 
-- The protocol: [msfp-io/msfp-spec](https://github.com/msfp-io/msfp-spec),
+- The protocol: [oshsp/msfp-spec](https://github.com/oshsp/msfp-spec),
   version 0 as revised by proposals 16, 17, 19 and 20 (from
   v0.13.0), still a draft until
-  version 1 ([spec/v0](https://github.com/msfp-io/msfp-spec/tree/main/spec/v0)).
+  version 1 ([spec/v0](https://github.com/oshsp/msfp-spec/tree/main/spec/v0)).
   v0.8.0 and later speak the revised draft; v0.7.1 and before speak the
   draft before it, and servers on the two don't pair.
 - The media language MSFP carries between servers:
-  [MSFP Media](https://github.com/msfp-io/msfp-media) version 0 (titles,
+  [MSFP Media](https://github.com/oshsp/msfp-media) version 0 (titles,
   copies, listing, playing, fetching), split out of MSFP by proposal 19.
   The language's rules (`wire`'s keys, copies, `Serve`, play's request
   and answer, refusals) cite it; the federation's (pairing, limits, what
@@ -33,23 +33,23 @@ none of the protocol itself.
   with `Capabilities`, `wire.ReadTitlesRequest`); the engine itself only
   speaks MSFP.
   The [changelog](CHANGELOG.md) says what hosts change.
-- The engine's API in words: [api/](https://github.com/msfp-io/msfp-spec/tree/main/api)
+- The engine's API in words: [api/](https://github.com/oshsp/msfp-spec/tree/main/api)
   in the spec's repository, mainly
-  [engine.md](https://github.com/msfp-io/msfp-spec/blob/main/api/engine.md)
+  [engine.md](https://github.com/oshsp/msfp-spec/blob/main/api/engine.md)
   (what the engine offers) and
-  [host.md](https://github.com/msfp-io/msfp-spec/blob/main/api/host.md)
+  [host.md](https://github.com/oshsp/msfp-spec/blob/main/api/host.md)
   (what the host implements).
-- The Go reference: [pkg.go.dev/github.com/msfp-io/msfp-go](https://pkg.go.dev/github.com/msfp-io/msfp-go).
+- The Go reference: [pkg.go.dev/github.com/oshsp/msfp-go](https://pkg.go.dev/github.com/oshsp/msfp-go).
 
 ## Packages
 
 | Package | What it is |
 |---------|------------|
-| `github.com/msfp-io/msfp-go` (package `msfp`) | the engine: `msfp.Open`, its handlers, pairing, catalog, playback |
-| `github.com/msfp-io/msfp-go/wire` | the protocol's pieces: keys, pairing codes, signatures, strict JSON, statements, the media checks |
-| `github.com/msfp-io/msfp-go/describe` | a media file to a copy (`wire.Copy`) with ffprobe: media type sniffed, codec records, codecs strings, colour, tracks, chapters |
-| `github.com/msfp-io/msfp-go/store/jsonfile` | a ready store: the engine's records in JSON files, sealed with a key file |
-| `github.com/msfp-io/msfp-go/store/memory` | a ready store in memory, for tests |
+| `github.com/oshsp/msfp-go` (package `msfp`) | the engine: `msfp.Open`, its handlers, pairing, catalog, playback |
+| `github.com/oshsp/msfp-go/wire` | the protocol's pieces: keys, pairing codes, signatures, strict JSON, statements, the media checks |
+| `github.com/oshsp/msfp-go/describe` | a media file to a copy (`wire.Copy`) with ffprobe: media type sniffed, codec records, codecs strings, colour, tracks, chapters |
+| `github.com/oshsp/msfp-go/store/jsonfile` | a ready store: the engine's records in JSON files, sealed with a key file |
+| `github.com/oshsp/msfp-go/store/memory` | a ready store in memory, for tests |
 | `examples/share-folder` | a whole host in about 1,200 lines |
 
 The only dependency beyond the standard library is
@@ -58,7 +58,7 @@ The only dependency beyond the standard library is
 ## Install
 
 ```sh
-go get github.com/msfp-io/msfp-go@v0.14.3
+go get github.com/oshsp/msfp-go@v0.14.3
 ```
 
 It needs the Go version in [go.mod](go.mod) or later.
@@ -77,8 +77,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/jsonfile"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/jsonfile"
 )
 
 func main() {
@@ -162,7 +162,7 @@ the store as it comes, and what is kept of each peer stays within
 too). `Config.Notifier` tells your server what happened, for
 its panel and logs. `CodeText` gives a live code's text again, to send
 once more. The package documentation and
-[host.md](https://github.com/msfp-io/msfp-spec/blob/main/api/host.md) have
+[host.md](https://github.com/oshsp/msfp-spec/blob/main/api/host.md) have
 the details.
 
 ## When a peer's titles can't be read
@@ -302,7 +302,7 @@ misbehaved, and any copy can check it.
 
 The module follows [semantic versioning](https://semver.org). Its version
 numbers are its own: the other MSFP engine,
-[msfp-dotnet](https://github.com/msfp-io/msfp-dotnet), follows the same
+[msfp-dotnet](https://github.com/oshsp/msfp-dotnet), follows the same
 API design (the spec's api/) and changes with it, but its minor has been
 one behind since v0.9.0, which has no .NET release: msfp-dotnet
 0.11.x-preview is msfp-go 0.12.x, and 0.12.x-preview is 0.13.x. Each
@@ -325,9 +325,9 @@ go test -race -timeout 30m ./...
 The engine's tests run whole servers against each other in one process.
 The test vectors under [wire/testdata](wire/testdata) come from the
 specs' `vectors/`, copied as they are: `wire/testdata/msfp/v0/` is
-[msfp-spec's](https://github.com/msfp-io/msfp-spec/tree/main/vectors)
+[msfp-spec's](https://github.com/oshsp/msfp-spec/tree/main/vectors)
 `vectors/v0/` (MSFP's own cases), `wire/testdata/media/v0/` is
-[msfp-media's](https://github.com/msfp-io/msfp-media/tree/main/vectors)
+[msfp-media's](https://github.com/oshsp/msfp-media/tree/main/vectors)
 `vectors/v0/` (MSFP Media's), and `wire/testdata/test-draft-strict.json`
 msfp-spec's `vectors/history/test-draft-strict.json`. To refresh them,
 copy those files from checkouts of both and run the tests:

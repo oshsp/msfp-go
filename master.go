@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The master playlist's attributes (MSFP Media fetching 3.1, MSFP Media playing

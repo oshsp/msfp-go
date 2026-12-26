@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The previews call (MSFP Media video 5.6) and the lyrics call (MSFP Media music

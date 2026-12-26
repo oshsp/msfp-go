@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/memory"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/memory"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Codes that aren't, or no longer are, good.

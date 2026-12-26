@@ -6,7 +6,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // What the host implements for the engine: its storage, its catalog, its

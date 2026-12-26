@@ -122,9 +122,9 @@ func TestMediaFilterPlaylistHiddenLines(t *testing.T) {
 	}
 }
 
-// The media test vectors: MSFP Media's (https://github.com/msfp-io/msfp-media,
+// The media test vectors: MSFP Media's (https://github.com/oshsp/msfp-media,
 // vectors/v0/video.json and fetching.json), copied in testdata/media/v0/,
-// and MSFP's scans (https://github.com/msfp-io/msfp-spec, vectors/v0/media.json),
+// and MSFP's scans (https://github.com/oshsp/msfp-spec, vectors/v0/media.json),
 // copied in testdata/msfp/v0/.
 type mediaCase struct {
 	Name   string `json:"name"`

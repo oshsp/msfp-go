@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	msfp "github.com/msfp-io/msfp-go"
+	msfp "github.com/oshsp/msfp-go"
 )
 
 // Relations (MSFP core section 7.7): a plain code gives the individual

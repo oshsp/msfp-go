@@ -8,7 +8,7 @@ import (
 	"net"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // ReadFailure says why this server couldn't read a paired peer's titles:

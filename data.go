@@ -6,7 +6,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The data objects of the host interfaces (engine.md section 7).

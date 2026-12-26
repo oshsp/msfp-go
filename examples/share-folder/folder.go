@@ -17,8 +17,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // folder is a folder of films and series, shared as one library: the

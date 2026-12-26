@@ -1,4 +1,4 @@
-module github.com/msfp-io/msfp-go
+module github.com/oshsp/msfp-go
 
 go 1.26.11
 

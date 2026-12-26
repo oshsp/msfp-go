@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The catalog, on the owning side (MSFP Media listing 2 and 3, MSFP catalog sections 2 and 3): what

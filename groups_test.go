@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 	"math/rand/v2"
 	"net/http"
 	"slices"
@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // joinGroup has member redeem a code inviter makes for the group, and the

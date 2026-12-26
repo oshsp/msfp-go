@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	msfp "github.com/msfp-io/msfp-go"
+	msfp "github.com/oshsp/msfp-go"
 )
 
 // A live code's text again: the same code, redeemable; none for a code

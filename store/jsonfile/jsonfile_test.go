@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // What a commit writes is there after reopening; a failed commit's

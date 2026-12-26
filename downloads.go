@@ -4,7 +4,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Downloads kept for their late reports (MSFP Media playing 6): a

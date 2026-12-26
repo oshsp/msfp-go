@@ -8,7 +8,7 @@ import (
 	"net/netip"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Config is what the host gives Open. Only Address (but for a server

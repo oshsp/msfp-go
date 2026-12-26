@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Error is an error of the engine: one code of MSFP's shared vocabulary

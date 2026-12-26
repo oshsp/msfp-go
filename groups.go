@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Groups (MSFP groups part): servers whose operators chose each other. A

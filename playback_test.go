@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Playback both ways: play, the choice of the copy and the tracks, the

@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/memory"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/memory"
 )
 
 // A is hosted under a path, and serves its discovery document: B finds

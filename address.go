@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Changes of address (MSFP core section 13), this server's and its

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // waitDays, which earlier drafts had, changes nothing (groups section 3.3,

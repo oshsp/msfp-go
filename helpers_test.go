@@ -22,9 +22,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/store/memory"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/store/memory"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // fakeClock is a clock a test moves by hand.

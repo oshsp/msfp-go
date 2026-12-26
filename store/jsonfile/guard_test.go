@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // One process at a time: a second Open of the directory fails while the

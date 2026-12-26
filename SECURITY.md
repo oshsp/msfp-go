@@ -11,7 +11,7 @@ and how to reproduce it if you can. You will get an answer in the
 report's thread.
 
 A flaw in the protocol itself, which any implementation would have,
-belongs to [msfp-io/msfp-spec](https://github.com/msfp-io/msfp-spec):
+belongs to [oshsp/msfp-spec](https://github.com/oshsp/msfp-spec):
 report it there the same way.
 
 ## What a host should know

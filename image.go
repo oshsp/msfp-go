@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The image of a local title (MSFP Media listing 4.4, MSFP Media fetching

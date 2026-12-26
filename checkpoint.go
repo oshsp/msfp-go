@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Checkpoints (MSFP groups section 3.7): the owner's server sums its list

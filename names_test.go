@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The names an owning server serves under a ticket (MSFP Media's

@@ -1,7 +1,7 @@
 // Package wire implements MSFP, the Media Server Federation Protocol
-// (https://github.com/msfp-io/msfp-spec), version 0 as revised by
+// (https://github.com/oshsp/msfp-spec), version 0 as revised by
 // proposals 16, 17 and 19, and the parts of MSFP Media version 0
-// (https://github.com/msfp-io/msfp-media) that MSFP carries between
+// (https://github.com/oshsp/msfp-media) that MSFP carries between
 // servers: the language's rules are cited as MSFP Media's, the
 // federation's as MSFP's. Of MSFP's core, each
 // server's own key and its fingerprint, the one-time pairing code, signed
@@ -35,7 +35,7 @@
 // them is signed by the sender, and every answer by the server answering.
 //
 // The package is the protocol alone, the toolkit of the module
-// github.com/msfp-io/msfp-go: it imports only the standard library
+// github.com/oshsp/msfp-go: it imports only the standard library
 // and filippo.io/edwards25519, never the server that uses it
 // (imports_test.go checks this). The protocol's behaviour (storage,
 // limits, connections, the calls' handlers) is the engine above it,

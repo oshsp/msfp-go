@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // External is a subtitle file beside the video (MSFP Media video 3.3,

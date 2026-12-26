@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The queries (engine.md section 2.2): copies the host may keep. They

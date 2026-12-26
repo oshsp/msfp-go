@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/msfp-io/msfp-go"
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The folder's titles: films by TMDB ID, loose or in a folder with its

@@ -1,8 +1,8 @@
 // Package msfp is an engine for MSFP, the Media Server Federation
-// Protocol (https://github.com/msfp-io/msfp-spec), version 0 as revised
+// Protocol (https://github.com/oshsp/msfp-spec), version 0 as revised
 // by proposals 16, 17 and 19: still a draft, and one that doesn't pair
 // with the draft before it (this module's v0.7.1 and before). MSFP
-// carries MSFP Media version 0 (https://github.com/msfp-io/msfp-media),
+// carries MSFP Media version 0 (https://github.com/oshsp/msfp-media),
 // the language of titles, copies and playbacks, between servers: the
 // language's rules are cited as MSFP Media's (base, listing, playing,
 // fetching, video, music), the federation's as MSFP's. A media

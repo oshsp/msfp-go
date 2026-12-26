@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // lastReading is B's view of how its last reading of A went.

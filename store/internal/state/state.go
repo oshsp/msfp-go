@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go"
+	"github.com/oshsp/msfp-go"
 )
 
 // State is everything a store holds.

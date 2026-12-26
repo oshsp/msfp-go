@@ -9,7 +9,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Pairing codes (MSFP core sections 5 and 7.1): this server's operator

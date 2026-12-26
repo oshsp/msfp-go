@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // The owner's decisions 21 to 23 of 2026-11-29 (MSFP playback 5, groups

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Media, on the viewer's side (MSFP Media fetching 2 and 3, MSFP Media video

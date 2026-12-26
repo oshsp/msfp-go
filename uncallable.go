@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/msfp-io/msfp-go/wire"
+	"github.com/oshsp/msfp-go/wire"
 )
 
 // Servers that can't be called (MSFP core section 7.5), this one and its
