@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.15.0 (2026-12-26): the module is github.com/oshsp/msfp-go
+
+### Changed
+- The module path is `github.com/oshsp/msfp-go` (was
+  `github.com/msfp-io/msfp-go`): the organization is renamed oshsp,
+  Open Self-Hosted Server Protocols. Importers change their import
+  paths; nothing else changes. The old path's versions stay as they
+  were, up to v0.14.3.
+
 ## v0.14.3 (2026-12-22): a reading that outlived its wants
 
 ### Fixed
