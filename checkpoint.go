@@ -48,6 +48,10 @@ func lowestLefts(results map[string]wire.EventResult) map[string]string {
 // aboveLine counts a group's events kept above the line.
 func (e *Engine) aboveLine(g *GroupRecord) int {
 	_, results := e.compute(g.ID, envelopes(g.Events, g.Held), docOf(g), frozenOf(g))
+	return countAbove(results)
+}
+
+func countAbove(results map[string]wire.EventResult) int {
 	n := 0
 	for _, r := range results {
 		if r.Verdict != wire.Retired && r.Verdict != wire.Forged {
@@ -211,6 +215,11 @@ func (e *Engine) checkpoint(ctx context.Context, id string) error {
 		s, results := e.compute(id, envs, doc, frozenOf(g))
 		if s.Owner != g.Me {
 			return ErrNoRight
+		}
+		if countAbove(results) <= checkpointAbove {
+			// Events kept close together each ask for a checkpoint: an
+			// earlier one has just summed them up.
+			return nil
 		}
 		order, marks := checkpointMarks(s, results, e.now())
 		if len(order) == 0 {

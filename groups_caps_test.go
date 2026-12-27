@@ -188,6 +188,42 @@ func TestGroupRequestExpired(t *testing.T) {
 	}
 }
 
+// A newcomer's request that overtakes the event that says it joined: B
+// reads the list from the member that pushed the mail, at once, and has
+// the request (MSFP groups section 6: pushes come in any order).
+func TestGroupRequestBeforeJoined(t *testing.T) {
+	ctx := context.Background()
+	named := func(name string) msfp.Config { return msfp.Config{Name: func() string { return name }} }
+	a, b, n := newServer(t, named("A")), newServer(t, named("B")), newServer(t, named("N"))
+	g, err := a.eng.CreateGroup(ctx, "Family", msfp.GroupSettingsDefault)
+	if err != nil {
+		t.Fatal(err)
+	}
+	joinGroup(t, a, b, g.ID)
+	settle(a, b)
+	onA := peerNamed(t, a, "B").ID
+	editPeer(t, a, onA, func(p *msfp.PeerRecord) { p.Inbound = msfp.InboundNo }) // A pushes nothing to B
+	joinGroup(t, a, n, g.ID)
+	settle(a, b, n)
+	if v, _ := b.eng.Group(ctx, g.ID); len(v.Members) != 2 || len(v.Requests) != 0 {
+		t.Fatalf("B heard of N already: %d members, %d requests", len(v.Members), len(v.Requests))
+	}
+	ra, _ := a.eng.GroupRecordForTest(ctx, g.ID)
+	if len(ra.Mail) != 1 {
+		t.Fatalf("A keeps %d mails, want N's request", len(ra.Mail))
+	}
+	editPeer(t, a, onA, func(p *msfp.PeerRecord) { p.Inbound = msfp.InboundYes })
+	push := map[string]any{"group": g.ID, "mail": []wire.Envelope{{Mail: ra.Mail[0].Mail, Signature: ra.Mail[0].Signature}}}
+	var ans struct{}
+	if status, err := a.eng.CallForTest(ctx, onA, "group-push", push, &ans); err != nil || status != http.StatusOK {
+		t.Fatalf("group-push: %d, %v", status, err)
+	}
+	settle(a, b, n)
+	if v, _ := b.eng.Group(ctx, g.ID); len(v.Members) != 3 || len(v.Requests) != 1 {
+		t.Errorf("B: %d members, %d requests, want 3 and N's", len(v.Members), len(v.Requests))
+	}
+}
+
 // A member's clock set back: its next event is dated no earlier than its
 // last, and counts (MSFP groups section 3.5, dates follow seqs).
 func TestGroupClockBack(t *testing.T) {

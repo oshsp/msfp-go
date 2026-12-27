@@ -35,6 +35,11 @@
   short was kept as whole.
 - A reading of changes that fails halfway changes nothing: the pages
   read before the failure were kept.
+- A group request no longer waits up to about 10 minutes when it reaches a
+  member before the event that says its sender joined: the member reads
+  the list at once from the one that passed the request on.
+- The owner's server no longer signs a second checkpoint right after the
+  first when several events ask for one together.
 
 ## v0.16.0 (2026-12-26): OMLP, formerly MSFP Media
 

@@ -2203,8 +2203,13 @@ func (e *Engine) groupPush(req *request) response {
 	if !ok || !e.on(req.peer, wire.PartGroups) {
 		return refuse(probNotFound)
 	}
+	early := e.earlyMail(g, body.Mail)
 	if _, err := e.receive(req.r.Context(), body.Group, body.Events, body.Mail, "", req.peer.ID); err != nil {
 		return refuse(probInternal)
+	}
+	if len(early) > 0 {
+		peer := *req.peer
+		e.background(func(ctx context.Context) { e.fetchEarly(ctx, body.Group, &peer, early) })
 	}
 	if len(body.Proofs) > 0 {
 		peer, named := *req.peer, slices.Clone(body.Proofs)
@@ -2216,6 +2221,59 @@ func (e *Engine) groupPush(req *request) response {
 		e.backInIfMember(req.r.Context(), body.Group)
 	}
 	return answer(struct{}{})
+}
+
+// earlyMail are the IDs of the mails from or to a server that isn't a
+// member in this copy, and that haven't expired. Pushes don't come in
+// order: a newcomer's request may overtake the event that says it joined.
+func (e *Engine) earlyMail(g *GroupRecord, mail []wire.Envelope) []string {
+	if len(mail) == 0 {
+		return nil
+	}
+	members := e.stateOf(g).Members
+	var out []string
+	for _, env := range mail {
+		var head struct {
+			ID      string `json:"id"`
+			From    string `json:"from"`
+			To      string `json:"to"`
+			Expires int64  `json:"expires"`
+		}
+		if b, ok := wire.Decode64(env.Mail, -1); !ok || wire.DecodeEntry(b, &head) != nil || head.Expires < e.now().Unix() {
+			continue
+		}
+		if members[head.From] == nil || members[head.To] == nil {
+			out = append(out, head.ID)
+		}
+	}
+	return out
+}
+
+// fetchEarly reads a group's list and mail from the peer that pushed these
+// mails, when one of them still isn't kept: it has the events they came
+// before. Without this, they would wait for the next round of group-sync.
+func (e *Engine) fetchEarly(ctx context.Context, id string, p *PeerRecord, early []string) {
+	missing := false
+	err := e.cfg.Store.Read(ctx, func(tx Tx) error {
+		gt, err := groupsTx(tx)
+		if err != nil {
+			return err
+		}
+		g, err := gt.Group(id)
+		if err != nil || g == nil {
+			return err
+		}
+		missing = slices.ContainsFunc(early, func(mail string) bool {
+			return !hasMark(g.Handled, mail) && !slices.ContainsFunc(g.Mail, func(m StoredMail) bool { return m.ID == mail })
+		})
+		return nil
+	})
+	if err != nil || !missing {
+		return
+	}
+	if err := e.syncWith(ctx, id, p); err != nil {
+		e.log.Debug("msfp: a group sync after an early mail failed", "group", id, "peer", p.ID, "error", err)
+	}
 }
 
 // groupPairServed is group-pair, served: the caller is a member answering

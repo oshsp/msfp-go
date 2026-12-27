@@ -201,6 +201,11 @@ func SetRelayBoundsForTest(segment int64, idle time.Duration) func() {
 	return func() { segmentCap, mediaIdle = oldSegment, oldIdle }
 }
 
+// CheckpointForTest is checkpoint, as an event kept asks for it.
+func (e *Engine) CheckpointForTest(ctx context.Context, id string) error {
+	return e.checkpoint(ctx, id)
+}
+
 // SetCheckpointAboveForTest sets how many events above the line make the
 // owner sign a checkpoint, until the function it gives is called.
 func SetCheckpointAboveForTest(n int) func() {

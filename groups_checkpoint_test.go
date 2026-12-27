@@ -213,6 +213,15 @@ func TestGroupCheckpointRecentBan(t *testing.T) {
 			t.Errorf("%s: %d members after the ban", []string{"A", "N"}[i], len(v.Members))
 		}
 	}
+	// Asked for again, by another event kept at the same time: nothing is
+	// left to sum up, and no second checkpoint is signed.
+	if err := a.eng.CheckpointForTest(ctx, g.ID); err != nil {
+		t.Fatal(err)
+	}
+	ra, _ = a.eng.GroupRecordForTest(ctx, g.ID)
+	if n := len(wire.Checkpoints(g.ID, envelopesOf(ra))); n != 1 {
+		t.Errorf("%d checkpoints, want 1", n)
+	}
 }
 
 func envelopesOf(r *msfp.GroupRecord) []wire.Envelope {
