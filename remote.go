@@ -234,6 +234,28 @@ type playWire struct {
 	VersionID       string            `json:"versionId,omitempty"`
 	Replaces        string            `json:"replaces,omitempty"`
 	Queue           []QueueEntry      `json:"queue,omitempty"`
+	RequestID       string            `json:"requestId"`
+}
+
+// callPlayOnce calls play on a peer with a requestId of its own (OMLP
+// playing 2.3, MSFP core 8.3). When the request may have been heard but
+// no answer came that counts (none, or none signed), it is sent once
+// more, the same, signed anew: the peer then gives the answer lost, and
+// starts no second playback. A 404 not signed is a key it doesn't hear,
+// and call has asked again.
+func (e *Engine) callPlayOnce(ctx context.Context, p *PeerRecord, in playWire, raw *json.RawMessage) (reply, error) {
+	id, err := e.random(16)
+	if err != nil {
+		return reply{}, err
+	}
+	in.RequestID = wire.Encode64(id)
+	r, err := e.call(ctx, p, callPlay, in, raw, false)
+	if errors.Is(err, ErrUnreachable) && !errors.Is(err, errNotSent) && r.status != http.StatusNotFound && ctx.Err() == nil {
+		e.log.Info("msfp: a play got no answer; it is sent again", "peer", p.ID, "error", err)
+		*raw = nil
+		r, err = e.call(ctx, p, callPlay, in, raw, false)
+	}
+	return r, err
 }
 
 // targetsAsSent are a transcode's targets as sent, in the steps MSFP
@@ -267,8 +289,9 @@ func targetsAsSent(t *TranscodeTargets, video bool) *TranscodeTargets {
 // viewer sessions, or a download, or a scan (PlayRequest.Purpose). The
 // host has decided the viewer may; the engine refuses before calling
 // when the peer can't be used, or its last limits say no stream (no
-// downloads, no scans). StreamLimitReached, ServerBusy (no answer, none
-// signed, or a 503) and BackingOff (a 429, or calls unanswered lately)
+// downloads, no scans). A play whose answer is lost is sent once more, and
+// never starts two playbacks. StreamLimitReached, ServerBusy (no answer,
+// none signed, or a 503) and BackingOff (a 429, or calls unanswered lately)
 // mean busy now; DeliveryRefused and TargetRefused, ask with another
 // delivery or other targets (Instead); Gone, the peer no longer holds the
 // title (its titles are read again); NotPlayable and the others, not
@@ -364,7 +387,7 @@ func (e *Engine) Play(ctx context.Context, peer string, req PlayRequest) (Remote
 		in.Queue = queue
 	}
 	var raw json.RawMessage
-	r, err := e.call(ctx, p, callPlay, in, &raw, false)
+	r, err := e.callPlayOnce(ctx, p, in, &raw)
 	switch {
 	case errors.Is(err, ErrUnreachable):
 		// No answer, or none signed: busy now (OMLP playing 2.5).
@@ -386,6 +409,10 @@ func (e *Engine) Play(ctx context.Context, peer string, req PlayRequest) (Remote
 		return RemotePlayback{}, ErrServerBusy
 	case r.status == http.StatusTooManyRequests:
 		return RemotePlayback{}, ErrBackingOff
+	case r.status == http.StatusGone && r.problem == string(probStopped):
+		// Started by a request whose answer was lost, and over since: a new
+		// Play, under a new requestId, starts another.
+		return RemotePlayback{}, ErrServerBusy.with(refusalError(r.status, r.problem))
 	case r.status == http.StatusNotFound && r.problem == string(probNotSupported):
 		return RemotePlayback{}, ErrNotSupported
 	case r.status == http.StatusNotFound && r.problem == wire.ProblemGone:

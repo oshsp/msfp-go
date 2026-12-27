@@ -322,6 +322,7 @@ func videoTitleOut(t VideoTitle) map[string]any {
 		set("name", d.Name, true)
 		set("year", d.Year, d.Year != 0)
 		set("image", true, d.Image)
+		set("imageRevision", d.ImageRevision, d.ImageRevision != "")
 	}
 	set("place", t.Place, t.Place != nil)
 	set("with", t.With, t.With != nil)

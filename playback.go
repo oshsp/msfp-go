@@ -45,6 +45,10 @@ type plays struct {
 	counts   map[string]*counts // by pool, admitted slots included
 	ended    map[string]endedPlay
 	expired  time.Time // when expiry last ran
+	// asked are the plays that came with a requestId, by peer and
+	// requestId: those that started a playback, live or ended in the last
+	// hour, and those being answered (again.go).
+	asked map[askedKey]*askedPlay
 }
 
 // counts are what a pool uses of this server now: its playbacks of
@@ -119,6 +123,7 @@ type playback struct {
 	playlistBytes           int
 	names                   map[string]bool // entry/name: the names its playlists gave
 	facts                   servedFacts     // its own stream's, for its master playlist
+	asked                   *askedPlay      // its request's, when it had a requestId
 }
 
 // countSlot is what a play counted in a pool (Admit): a stream, and when
@@ -409,8 +414,8 @@ func (e *Engine) notHeld(ctx context.Context, p *PeerRecord, key string) respons
 
 // offeredCopies are the copies of exactly that title the peer may play
 // here, as the catalog sends them to it (OMLP playing 2.2, step
-// 3; OMLP video 3.7: in the host's order of preference), and the host's libraries holding
-// it among those offered; none when the title isn't sent to the peer.
+// 3; OMLP video 3.7: in the host's order of preference), and the host's libraries it is
+// sent in, among those offered; none when the title isn't sent to the peer.
 func (e *Engine) offeredCopies(ctx context.Context, p *PeerRecord, key string) ([]offeredCopy, []string, error) {
 	if e.cfg.Catalog == nil {
 		return nil, nil, nil
@@ -456,13 +461,7 @@ func (e *Engine) offeredCopies(ctx context.Context, p *PeerRecord, key string) (
 		}
 	}
 	out = slices.DeleteFunc(out, func(c offeredCopy) bool { return c.handle == "" })
-	var held []string
-	for _, l := range t.Common().Libraries {
-		if slices.Contains(libs, l) && !slices.Contains(held, l) {
-			held = append(held, l)
-		}
-	}
-	return out, held, nil
+	return out, s.held[key], nil
 }
 
 // senderFor is a sender of titles to the peer, for these libraries.
@@ -479,7 +478,7 @@ func (e *Engine) senderFor(ctx context.Context, p *PeerRecord, libs []string) (*
 	for _, l := range libs {
 		pub[l] = ids[l]
 	}
-	return &sender{e: e, ctx: ctx, p: p, libs: libs, local: localOffered(p), pub: pub, parents: map[string]string{}}, nil
+	return &sender{e: e, ctx: ctx, p: p, libs: libs, local: localOffered(p), pub: pub, held: map[string][]string{}}, nil
 }
 
 // playAnswer is play's answer (OMLP playing 2.3, OMLP video
@@ -527,8 +526,9 @@ func refusalOf(err error) response {
 	return refuse(probInvalid)
 }
 
-// play starts a paired peer's playback of a title here (OMLP playing
-// 2.2), in its steps.
+// play answers a paired peer's play of a title here (OMLP playing 2.2),
+// in its steps: one sent again with its requestId as its playback was
+// answered (again.go), any other with a playback started.
 func (e *Engine) play(req *request) response {
 	p := req.peer
 	if p == nil || p.State != Paired {
@@ -559,6 +559,15 @@ func (e *Engine) play(req *request) response {
 		// 2.4).
 		in.Transcode.BurnSubtitle = ""
 	}
+	return e.playOnce(req.r.Context(), p.ID, in.RequestID, req.body, func(a *askedPlay) response {
+		return e.startPlay(req, in, queue, video, audioOnly, a)
+	})
+}
+
+// startPlay starts a playback, from step 2 of OMLP playing 2.2. a is its
+// request's, nil without a requestId.
+func (e *Engine) startPlay(req *request, in wire.PlayRequest, queue []wire.QueueAsk, video, audioOnly bool, a *askedPlay) response {
+	p := req.peer
 	// The playback it replaces, if it names a live one of this peer's:
 	// the limits count both as one (OMLP playing 2.2, step 8; MSFP
 	// playback section 6). Any other replaces is ignored.
@@ -716,7 +725,7 @@ func (e *Engine) play(req *request) response {
 			return e.hostRefusal(err, "admit")
 		}
 	}
-	pb, ticket := e.register(p, in, queue, libs, chosen, info, audio, served, started, slot, queueCopies, audioOnly)
+	pb, ticket := e.register(p, in, queue, libs, chosen, info, audio, served, started, slot, queueCopies, audioOnly, a)
 	if pb == nil {
 		return refuse(probInternal)
 	}
@@ -832,7 +841,7 @@ func startedBreaks(in wire.PlayRequest, c offeredCopy, served wire.Served, s Sta
 // (OMLP fetching 1). It gives the ticket's text, for the answer
 // only.
 func (e *Engine) register(p *PeerRecord, in wire.PlayRequest, queue []wire.QueueAsk, libs []string, c offeredCopy, info CopyInfo,
-	audio string, served wire.Served, s Started, slot *countSlot, queueCopies map[int]offeredCopy, audioOnly bool) (*playback, string) {
+	audio string, served wire.Served, s Started, slot *countSlot, queueCopies map[int]offeredCopy, audioOnly bool, a *askedPlay) (*playback, string) {
 	fail := func() (*playback, string) {
 		slot.Release()
 		e.hostStop(s.Handle, EndStopped)
@@ -857,6 +866,7 @@ func (e *Engine) register(p *PeerRecord, in wire.PlayRequest, queue []wire.Queue
 		ticket: sha256.Sum256([]byte(ticket)), started: now, used: now, idle: wire.IdleLimit(e.cfg.ProgressSeconds), slot: slot, audio: map[string]bool{},
 		subtitles: map[string]wire.SubtitleServing{}, entries: map[int]entryServed{0: {protocol: s.Protocol, size: c.copy.Size,
 			etag: c.copy.ETag, mediaType: c.copy.MediaType}}}
+	pb.asked = a
 	pb.facts = servedFacts{copy: c.copy, audio: audio, served: served}
 	if in.Purpose == wire.PurposeScan {
 		pb.scanCap = wire.ScanCap(int64(slot.limits.ScanBytes))
@@ -898,6 +908,9 @@ func (e *Engine) register(p *PeerRecord, in wire.PlayRequest, queue []wire.Queue
 		ps.byID, ps.byTicket = map[string]*playback{}, map[[32]byte]*playback{}
 	}
 	ps.byID[pb.id], ps.byTicket[pb.ticket] = pb, pb
+	if a != nil {
+		a.pb = pb
+	}
 	ps.mu.Unlock()
 	if pb.purpose == wire.PurposeDownload {
 		e.keepDownload(context.Background(), DownloadRecord{ID: pb.id, Peer: pb.peer, Title: pb.title, Queue: pb.queue,
@@ -966,6 +979,7 @@ func (e *Engine) endPlayback(pb *playback, why EndReason) {
 	}
 	ps.ended[pb.id] = endedPlay{peer: pb.peer, reason: why, at: e.now(), purpose: pb.purpose, title: pb.title,
 		queue: pb.queue, handle: pb.handle, playedAt: pb.started, lastAt: pb.lastAt}
+	pb.asked.end(e.now())
 	ps.mu.Unlock()
 	pb.cancel()
 	pb.slot.Release()
@@ -1022,6 +1036,11 @@ func (e *Engine) expirePlaybacks(force bool) {
 			}
 		} else if now.Sub(ended.at) >= endedKept {
 			delete(ps.ended, id)
+		}
+	}
+	for k, a := range ps.asked {
+		if a.Forgotten(now) {
+			delete(ps.asked, k)
 		}
 	}
 	ps.mu.Unlock()

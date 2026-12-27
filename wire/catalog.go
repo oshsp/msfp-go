@@ -61,11 +61,21 @@ func (b *PageBudget) Add(size int) bool {
 // Keys is how many entries the page holds.
 func (b *PageBudget) Keys() int { return b.keys }
 
-// AskOn is the caller's stop rule (OMLP listing 3.1): it asks for the
-// next page, with next as after, only when next is set (an absent one
-// is "") and greater than its after in byte order. A short page with a
-// next is no end.
-func AskOn(after, next string) bool { return next != "" && next > after }
+// AskOn is the caller's stop rule (OMLP listing 3.1), for a page asked
+// with after whose answer's next is next, nil when absent. Only an absent
+// next ends a reading; the caller asks for the next page with a next
+// greater than its after in byte order, however short the page was. Any
+// other (empty, or not greater) is an error: the reading fails, and
+// changes nothing of what the caller kept.
+func AskOn(after string, next *string) (bool, error) {
+	switch {
+	case next == nil:
+		return false, nil
+	case *next <= after: // an empty one among them
+		return false, errors.New("next isn't greater than after")
+	}
+	return true, nil
+}
 
 // Page is what an owning server's page of titles holds, for CheckPage.
 type Page struct {
@@ -84,7 +94,7 @@ type Page struct {
 // 3.1): at most MaxPageTitles keys and MaxPageBytes; in a whole-list
 // answer, no gone, keys after after, and next the page's last key
 // exactly when titles remain. In a changes answer, next is the owning
-// server's call. A caller accepts any answer within the core's bound,
+// server's call, greater than after. A caller accepts any answer within the core's bound,
 // whatever CheckPage says: it is for owning servers and their tests.
 func CheckPage(p Page) error {
 	switch {
@@ -98,6 +108,8 @@ func CheckPage(p Page) error {
 		return errors.New("over 5,000 titles")
 	case p.Bytes > MaxPageBytes:
 		return errors.New("an answer body over 3 MiB (3,145,728 bytes)")
+	case p.Changes && p.HasNext && p.Next <= p.After:
+		return errors.New("next isn't greater than after")
 	case p.Changes:
 		return nil
 	case p.Titles > 0 && p.LastKey <= p.After:
@@ -143,12 +155,16 @@ type Description struct {
 	Name  string `json:"name,omitempty"`  // cleaned text, never markup
 	Year  int    `json:"year,omitempty"`  // 0: absent
 	Image bool   `json:"image,omitempty"` // the image call gives one
+	// ImageRevision changes whenever the image does; "" when absent, or
+	// without an image.
+	ImageRevision string `json:"imageRevision,omitempty"`
 }
 
 // ReadDescription reads a local title's description from the title's
-// JSON object, within b: name cleaned as CleanText does, a name that
+// JSON object, within b: name cleaned as CleanName does, a name that
 // isn't a string counting as absent; year that isn't an integer in
-// range, and image that isn't a boolean, absent. false means the title
+// range, image that isn't a boolean, and imageRevision that isn't of an
+// ID's form or comes without image true, absent. false means the title
 // is skipped: not an object, or, where b requires a name, none or one
 // empty once cleaned. An owning server cleans its names the same way
 // before sending them, and sends no file name.
@@ -161,7 +177,7 @@ func ReadDescription(title json.RawMessage, b DescriptionBounds) (Description, b
 	var name string
 	hasName := len(o["name"]) > 0 && o["name"][0] == '"' && json.Unmarshal(o["name"], &name) == nil
 	if hasName {
-		d.Name = CleanText(name, b.MaxName)
+		d.Name = CleanName(name, b.MaxName)
 	}
 	if b.NameRequired && d.Name == "" {
 		return Description{}, false
@@ -170,6 +186,9 @@ func ReadDescription(title json.RawMessage, b DescriptionBounds) (Description, b
 		d.Year = int(y)
 	}
 	d.Image = string(o["image"]) == "true"
+	if v, _ := musicString(o["imageRevision"]); d.Image && ID(v) {
+		d.ImageRevision = v
+	}
 	return d, true
 }
 

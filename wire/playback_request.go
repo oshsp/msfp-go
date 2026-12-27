@@ -141,6 +141,10 @@ type PlayRequest struct {
 	// this one replaces (OMLP playing 2.3): on a 200 answer the
 	// source ends it, and the carrier's limits count both as one.
 	Replaces string `json:"replaces,omitempty"`
+	// RequestID is the caller's own identifier of this request, of ID's
+	// form, so that it can send it again when no answer came and get the
+	// same playback (OMLP playing 2.3); a new one for each playback.
+	RequestID string `json:"requestId,omitempty"`
 	// Capabilities is the device's capability list (OMLP playing
 	// 2.8), from a player to its own source only: ReadPlay refuses it, as
 	// MSFP does; a PlayReader with Capabilities reads it.
@@ -223,7 +227,7 @@ func (r PlayRequest) BitrateCap(own, pairing int) int {
 // know: null in any of them, anywhere, refuses the request (OMLP
 // base 2.2).
 var playMembers = []string{"title", "purpose", "delivery", "mediaType", "transcode", "audioRenditions",
-	"startPositionMs", "maxBitrateKbps", "audioTrack", "versionId", "replaces", "capabilities"}
+	"startPositionMs", "maxBitrateKbps", "audioTrack", "versionId", "replaces", "requestId", "capabilities"}
 
 // ReadPlay reads play's request as MSFP reads it (OMLP playing
 // 2): a PlayReader of the purposes play, download and scan, refusing a
@@ -249,7 +253,7 @@ type PlayReader struct {
 // 3), mediaType with delivery remux only, and then required; a transcode
 // object with delivery transcode only, its codecs and range tokens and
 // its numbers of their values; numbers in range; replaces of a playback
-// ID's form; capabilities only when the carrier takes it, of playing
+// ID's form, and requestId of ID's; capabilities only when the carrier takes it, of playing
 // 2.8's forms, never with delivery, mediaType or transcode, and with
 // purpose play only; purpose and delivery together as PurposeAllows
 // says. A refusal is a *PlayRefusal (400). Unknown members are ignored,
@@ -314,6 +318,11 @@ func (pr PlayReader) Read(body []byte) (PlayRequest, error) {
 		return r, err
 	} else if have && !PlayID(r.Replaces) {
 		return r, badPlay("replaces isn't a playback ID")
+	}
+	if r.RequestID, have, err = o.text("requestId"); err != nil {
+		return r, err
+	} else if have && !ID(r.RequestID) {
+		return r, badPlay("requestId isn't of its form")
 	}
 	if v, there := o["capabilities"]; there {
 		switch {

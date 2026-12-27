@@ -48,10 +48,11 @@ func TestCatalogPages(t *testing.T) {
 			t.Errorf("%s: CheckPage = %v; want valid %v (%s)", c.Name, err, c.Valid, c.Reason)
 		}
 		caller := "stop"
+		on, err := AskOn(c.After, c.Next)
 		switch {
-		case c.Bytes > v.AnswerBound:
+		case c.Bytes > v.AnswerBound || err != nil:
 			caller = "fail"
-		case AskOn(c.After, p.Next):
+		case on:
 			caller = "ask on"
 		}
 		if caller != c.Caller {

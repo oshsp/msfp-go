@@ -23,6 +23,7 @@ type pbVectors struct {
 	Requests []pbCase        `json:"requests"`
 	Replaces []pbCase        `json:"replaces"`
 	Refusals []pbRefusalCase `json:"refusals"`
+	Repeats  []pbRepeatCase  `json:"repeats"`
 	Delivers []pbCase        `json:"deliveries"`
 	Baseline []pbCase        `json:"baseline"`
 	Downs    []pbCase        `json:"downloads"`
@@ -105,6 +106,21 @@ type pbRefusalCase struct {
 	Signed  bool   `json:"signed"`
 	Body    string `json:"body"`
 	Output  string `json:"output"`
+}
+
+type pbRepeatCase struct {
+	Name       string `json:"name"`
+	Remembered struct {
+		Request      string `json:"request"`
+		Ended        bool   `json:"ended"`
+		EndedSeconds int64  `json:"endedSeconds"`
+		OtherCaller  bool   `json:"otherCaller"`
+	} `json:"remembered"`
+	Text   string `json:"text"`
+	Valid  bool   `json:"valid"`
+	Status int    `json:"status"`
+	Type   string `json:"type"`
+	Output string `json:"output"`
 }
 
 type pbCase struct {
@@ -251,8 +267,8 @@ func readPlaybackVectors(t *testing.T) (media, carrier pbVectors) {
 	readVectors(t, "media/v0/playing.json", &media)
 	readVectors(t, "msfp/v0/playback.json", &carrier)
 	v := media
-	if len(v.Requests) != 98 || len(v.Replaces) != 20 || len(v.Delivers) != 125 || len(v.Baseline) != 31 || len(v.Downs) != 36 ||
-		len(v.Reports) != 64 || len(v.Queue) != 23 || len(v.Answers) != 83 || len(v.Restarts) != 19 || len(v.Refusals) != 35 ||
+	if len(v.Requests) != 105 || len(v.Replaces) != 20 || len(v.Delivers) != 125 || len(v.Baseline) != 31 || len(v.Downs) != 36 ||
+		len(v.Reports) != 64 || len(v.Queue) != 23 || len(v.Answers) != 83 || len(v.Restarts) != 22 || len(v.Refusals) != 38 || len(v.Repeats) != 22 ||
 		len(v.Scans) != 0 || len(v.Limits) != 0 {
 		t.Fatal("playing.json: not every case read")
 	}
@@ -526,6 +542,41 @@ func TestPlaybackRestartVectors(t *testing.T) {
 			t.Errorf("%s: join %v", c.Name, o.Join)
 		}
 		pbSame(t, c.Name, o, c.Output)
+	}
+}
+
+// A play whose requestId the owning server may remember: the same answer,
+// a new playback, or a refusal.
+func TestPlayAgainVectors(t *testing.T) {
+	v, _ := readPlaybackVectors(t)
+	now := time.Unix(v.Context.Now, 0)
+	for _, c := range v.Repeats {
+		first, err := ReadPlay([]byte(c.Remembered.Request), pbPlayableKey)
+		if err != nil {
+			t.Fatalf("%s: the first request: %v", c.Name, err)
+		}
+		r, err := ReadPlay([]byte(c.Text), pbPlayableKey)
+		if err != nil {
+			t.Fatalf("%s: the request: %v", c.Name, err)
+		}
+		kept := RememberedPlay{Digest: PlayDigest([]byte(c.Remembered.Request)), Ended: c.Remembered.Ended,
+			EndedAt: now.Add(-time.Duration(c.Remembered.EndedSeconds) * time.Second)}
+		out := "new playback"
+		if r.RequestID != "" && r.RequestID == first.RequestID && !c.Remembered.OtherCaller && !kept.Forgotten(now) {
+			err, out = kept.Again(PlayDigest([]byte(c.Text))), "same answer"
+		}
+		status, typ := pbStatus(t, err)
+		if status != c.Status || typ != c.Type || c.Valid && out != c.Output {
+			t.Errorf("%s: %d %s, %s; want %d %s, %s", c.Name, status, typ, out, c.Status, c.Type, c.Output)
+		}
+	}
+	// A capability list (another carrier's): its known members count, at
+	// every level, unknown ones don't.
+	list := func(more string) string {
+		return PlayDigest([]byte(`{"title":"x","capabilities":{"video":[{"codec":"h264"` + more + `}]}}`))
+	}
+	if list("") != list(`,"later":1`) || list("") == list(`,"maxWidth":1920`) || PlayDigest([]byte("[]")) != "" {
+		t.Error("capability lists told apart wrongly")
 	}
 }
 

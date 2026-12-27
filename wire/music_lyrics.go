@@ -159,7 +159,7 @@ func readLyrics(raw json.RawMessage) (Lyrics, bool) {
 		if len(s.Line) == MaxLyricsLines {
 			break
 		}
-		l := LyricsLine{Value: CleanText(ln.value, MaxLyricsLine)}
+		l := LyricsLine{Value: CleanName(ln.value, MaxLyricsLine)}
 		if synced {
 			start, ok := musicInt(ln.o["start"], 0, MaxMusicDurationMs)
 			if !ok || start < last {

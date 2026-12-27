@@ -24,6 +24,10 @@ const (
 	maxLibraries  = 200
 	maxPeerTitles = 1_000_000
 	maxGoneKey    = 256
+	// maxHeldChanges is how many keys of a reading of changes are held in
+	// memory until its last page; past them, the whole list is read
+	// instead, which a store keeps apart (ReadingTx).
+	maxHeldChanges = 50_000
 )
 
 // readingTime is how long a reading may take (OMLP listing 3.2: 5
@@ -268,11 +272,7 @@ func (e *Engine) theirLibraries(ctx context.Context, p *PeerRecord, background b
 		}
 		var name string
 		_ = json.Unmarshal(l.Name, &name) // not a string: none
-		name = cleanName(name, "")
-		if name == "" {
-			name = "?"
-		}
-		libs = append(libs, WantedLibrary{ID: l.ID, Name: name})
+		libs = append(libs, WantedLibrary{ID: l.ID, Name: cleanLibrary(name)})
 	}
 	limits := readLimits(ans.Limits, e.on(p, wire.PartMusic))
 	var events []Event
@@ -441,9 +441,10 @@ type titlesReading struct {
 // last reading, when the peer gives changes and the libraries are the
 // same, and the last whole reading isn't a day old; the whole list
 // otherwise, after which titles not seen are dropped. A reading that
-// fails keeps what was kept before it: a whole list is staged in the
-// store page by page (ReadingTx), or held in memory without it, until
-// its last page. A peer's titles kept stay within Config.MaxPeerTitles.
+// fails changes nothing of what was kept before it: a whole list is
+// staged in the store page by page (ReadingTx), or held in memory without
+// it, until its last page; changes are held in memory, and a reading of
+// too many becomes one of the whole list. A peer's titles kept stay within Config.MaxPeerTitles.
 func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (kept int, err error) {
 	l := e.reading.peerLock(id)
 	l.Lock()
@@ -544,7 +545,11 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 		return ErrUnreachable.with(fmt.Errorf("%w: more than %d titles", errNotUnderstood, e.cfg.MaxPeerTitles))
 	}
 	var seq int64
-	var whole []Title // a whole list's titles, without staging, kept once read to its end
+	// held are the titles kept once the reading is read to its end: of
+	// changes, or of a whole list without staging; gone the keys then
+	// dropped.
+	var held []Title
+	var gone []string
 	first := true
 	for after := ""; ; {
 		var ans titlesReading
@@ -583,7 +588,6 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 				page = append(page, t)
 			}
 		}
-		var gone []string
 		if changes {
 			for _, raw := range ans.Gone {
 				var k string
@@ -599,9 +603,14 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 		// previous one stays, and a reading that fails halfway leaves
 		// nothing of its pages (OMLP listing 3.2).
 		switch {
-		case !changes && !staging:
-			whole = append(whole, page...)
-		case !changes:
+		case changes && since > 0 && len(held)+len(page)+len(gone) > maxHeldChanges:
+			// More than is worth holding: the whole list instead.
+			held, gone, kept = nil, nil, 0
+			since, after, first, changes = 0, "", true, false
+			continue
+		case changes || !staging:
+			held = append(held, page...)
+		default:
 			if err := e.cfg.Store.Update(ctx, func(tx Tx) error {
 				rt := tx.(ReadingTx)
 				if !staged {
@@ -615,38 +624,19 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 				return kept, err
 			}
 			staged = true
-		default:
-			// A page that would take what is kept past the bound isn't
-			// kept: its Update is undone.
-			errOver := errors.New("past the bound")
-			if err := e.cfg.Store.Update(ctx, func(tx Tx) error {
-				if len(page) > 0 {
-					if err := tx.PutPeerTitles(id, reading, page); err != nil {
-						return err
-					}
-				}
-				if len(gone) > 0 {
-					if err := tx.DropPeerTitles(id, gone); err != nil {
-						return err
-					}
-				}
-				if rt, ok := tx.(ReadingTx); ok && len(page) > 0 {
-					if n, err := rt.CountPeerTitles(id); err != nil || n > e.cfg.MaxPeerTitles {
-						return cmp.Or(err, errOver)
-					}
-				}
-				return nil
-			}); errors.Is(err, errOver) {
-				return kept, tooMany()
-			} else if err != nil {
-				return kept, err
-			}
 		}
-		if ans.Next == nil || *ans.Next == "" || *ans.Next <= after {
+		// Only an absent next ends the reading: another that doesn't go on
+		// fails it, as an answer cut short would (OMLP listing 3.1).
+		on, err := wire.AskOn(after, ans.Next)
+		if err != nil {
+			return kept, ErrUnreachable.with(fmt.Errorf("%w: %w", errNotUnderstood, err))
+		}
+		if !on {
 			break
 		}
 		after = *ans.Next
 	}
+	errOver := errors.New("past the bound")
 	stale := false
 	err = e.cfg.Store.Update(ctx, func(tx Tx) error {
 		q, err := tx.Peer(id)
@@ -671,19 +661,37 @@ func (e *Engine) readCatalog(ctx context.Context, id string, background bool) (k
 			if err := tx.(ReadingTx).CommitReading(id, reading); err != nil {
 				return err
 			}
-		case !changes:
-			for page := range slices.Chunk(whole, titlesPage) {
+		default:
+			for page := range slices.Chunk(held, titlesPage) {
 				if err := tx.PutPeerTitles(id, reading, page); err != nil {
 					return err
 				}
 			}
-			if err := tx.EndReading(id, reading); err != nil {
-				return err
+			if !changes {
+				if err := tx.EndReading(id, reading); err != nil {
+					return err
+				}
+				break
+			}
+			if len(gone) > 0 {
+				if err := tx.DropPeerTitles(id, gone); err != nil {
+					return err
+				}
+			}
+			if rt, ok := tx.(ReadingTx); ok && len(held) > 0 {
+				// Changes that would take what is kept past the bound aren't
+				// kept: this Update is undone.
+				if n, err := rt.CountPeerTitles(id); err != nil || n > e.cfg.MaxPeerTitles {
+					return cmp.Or(err, errOver)
+				}
 			}
 		}
 		q.CatalogRead = CatalogRead{Seq: seq, Wants: libs}
 		return tx.PutPeer(*q)
 	})
+	if errors.Is(err, errOver) {
+		return kept, tooMany()
+	}
 	if err == nil && stale {
 		staged = false
 		e.readSoon(id)
@@ -755,7 +763,7 @@ func (e *Engine) readTitle(p *PeerRecord, raw json.RawMessage, libs []string) (T
 			t.Place = &Place{Season: v.Place.Season, Episode: v.Place.Episode}
 		}
 		if d := v.Description; d != nil {
-			t.Name, t.Year, t.Image = d.Name, d.Year, d.Image
+			t.Name, t.Year, t.Image, t.ImageRevision = d.Name, d.Year, d.Image, d.ImageRevision
 		}
 		return t, true
 	case wire.PartMusic:
@@ -767,7 +775,7 @@ func (e *Engine) readTitle(p *PeerRecord, raw json.RawMessage, libs []string) (T
 			Name: m.Name, Artists: m.Artists, ArtistNames: m.ArtistNames,
 			PrimaryType: m.PrimaryType, SecondaryTypes: m.SecondaryTypes, Compilation: m.Compilation, Date: m.Date, OriginalDate: m.OriginalDate,
 			Genres: m.Genres, Album: m.Album, Disc: m.Disc, Number: m.Number, Copies: m.Copies,
-			Image: m.Image != nil && *m.Image, IDs: m.IDs}, true
+			Image: m.Image != nil && *m.Image, ImageRevision: m.ImageRevision, IDs: m.IDs}, true
 	}
 	return nil, false
 }

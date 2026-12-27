@@ -375,7 +375,9 @@ func (e *Engine) fetchWhole(ctx context.Context, p *PeerRecord, url string, most
 // TrackLyrics asks a peer for the lyrics of one of its tracks' copies
 // kept here whose description says it has some (OMLP music 6),
 // cleaned as OMLP music 6 says (wire.ReadLyrics). The host keeps them
-// while the copy's etag holds. Errors: ErrNotFound (no such copy kept,
+// with the copy's Etag and LyricsRevision as they were before this call,
+// and asks again once either is another, the revision appearing or
+// disappearing included. Errors: ErrNotFound (no such copy kept,
 // none with lyrics, or the peer's refusal), ErrNotPaired, ErrUncallable,
 // ErrSuspended, ErrNotSupported, ErrUnreachable (an answer refused),
 // ErrRateLimited, ErrBackingOff.

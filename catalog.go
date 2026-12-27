@@ -414,10 +414,24 @@ func (e *Engine) refreshOwn(ctx context.Context) error {
 		}
 		seq++
 		var changes []OwnChange
+		changed := map[string]bool{}
 		for key, t := range now {
 			if old, ok := was[key]; !ok || !sameTitle(old, t) {
-				changes = append(changes, OwnChange{Seq: seq, Key: key, Title: t, At: at})
+				changed[key] = true
 			}
+		}
+		// The extras of a title that changed are looked at again: which are
+		// sent, and in which library, depends on its libraries too (OMLP
+		// listing 3.5).
+		for key := range now {
+			if vk, ok := wire.ParseVideoKey(key); ok {
+				if parent, ok := vk.Parent(); ok && changed[parent.String()] {
+					changed[key] = true
+				}
+			}
+		}
+		for key := range changed {
+			changes = append(changes, OwnChange{Seq: seq, Key: key, Title: now[key], At: at})
 		}
 		for key := range was {
 			if _, ok := now[key]; !ok {
@@ -475,7 +489,7 @@ func (e *Engine) libraries(req *request) response {
 	out := librariesAnswer{Name: e.name(), Libraries: []libraryWire{}}
 	for _, l := range ours {
 		if pub, ok := ids[l.ID]; ok && slices.Contains(offered(p), l.ID) {
-			out.Libraries = append(out.Libraries, libraryWire{ID: pub, Name: wire.CleanText(l.Name, maxName)})
+			out.Libraries = append(out.Libraries, libraryWire{ID: pub, Name: cleanLibrary(l.Name)})
 		}
 	}
 	if e.on(p, wire.PartPlayback) {
@@ -596,7 +610,7 @@ func (e *Engine) titles(req *request) response {
 		// A kind of no content part lists nothing (OMLP listing 3.6).
 		return answer(out)
 	}
-	s := &sender{e: e, ctx: ctx, p: p, libs: libs, local: localOffered(p), pub: byPublic, parents: map[string]string{},
+	s := &sender{e: e, ctx: ctx, p: p, libs: libs, local: localOffered(p), pub: byPublic, held: map[string][]string{},
 		filter: in.Filter}
 	var sent []string
 	if in.Since > 0 && in.Since >= floor && in.Since <= seq && in.Since >= p.OffersSeq && in.Filter.Changes() {
@@ -626,18 +640,19 @@ func (e *Engine) titles(req *request) response {
 
 // sender writes the host's titles for one titles answer to a peer: the
 // host libraries asked (offered to it), those of them whose local titles
-// it is shared, their public IDs, and the extras' titles looked at, by
-// key, with the library each was sent in ("" for not sent).
+// it is shared, their public IDs, and the titles looked at, by key, with
+// the host libraries each was sent in: every one asked that holds it; none
+// for one not sent.
 type sender struct {
-	e       *Engine
-	ctx     context.Context
-	p       *PeerRecord
-	libs    []string
-	local   []string
-	pub     map[string]string
-	parents map[string]string
-	albums  map[string]*MusicTitle // the host's, by key, as tracks name them: nil for none
-	filter  wire.TitleFilter       // the request's (OMLP listing 3.6)
+	e      *Engine
+	ctx    context.Context
+	p      *PeerRecord
+	libs   []string
+	local  []string
+	pub    map[string]string
+	held   map[string][]string
+	albums map[string]*MusicTitle // the host's, by key, as tracks name them: nil for none
+	filter wire.TitleFilter       // the request's (OMLP listing 3.6)
 }
 
 // passes says whether a host's title passes the request's filters.
@@ -875,10 +890,11 @@ func overlaps(a, b []string) bool {
 // its key isn't canonical or isn't of its kind (with a warning: the
 // host's bug), of a content part off with the peer, in none of the
 // libraries asked, local while its libraries share no local titles with
-// the peer (MSFP catalog section 5), an extra whose title isn't sent in
-// the same library (OMLP listing 3.5), or left with nothing a
-// receiver would keep. Its library is the one asked whose public ID
-// comes first in byte order (OMLP listing 3).
+// the peer (MSFP catalog section 5), an extra whose title isn't sent, or
+// that no library asked holds together with its title (OMLP listing 3.5),
+// or left with nothing a receiver would keep. Its library is the one
+// asked whose public ID comes first in byte order (OMLP listing 3), for
+// an extra among those that hold its title too.
 func (s *sender) title(t Title) (json.RawMessage, bool, error) {
 	e, c := s.e, t.Common()
 	k, ok := wire.ParseKey(c.Key)
@@ -893,42 +909,46 @@ func (s *sender) title(t Title) (json.RawMessage, bool, error) {
 	if localKey(c.Key) {
 		libs = slices.DeleteFunc(slices.Clone(libs), func(l string) bool { return !slices.Contains(s.local, l) })
 	}
-	library := ""
+	var held []string
 	for _, l := range c.Libraries {
-		if slices.Contains(libs, l) && (library == "" || s.pub[l] < library) {
+		if slices.Contains(libs, l) && !slices.Contains(held, l) {
+			held = append(held, l)
+		}
+	}
+	vk, _ := wire.ParseVideoKey(c.Key)
+	if parent, ok := vk.Parent(); ok && len(held) > 0 {
+		with, err := s.heldIn(parent.String())
+		if err != nil {
+			return nil, false, err
+		}
+		held = slices.DeleteFunc(held, func(l string) bool { return !slices.Contains(with, l) })
+	}
+	defer func() { s.held[c.Key] = held }()
+	library := ""
+	for _, l := range held {
+		if library == "" || s.pub[l] < library {
 			library = s.pub[l]
 		}
 	}
-	defer func() {
-		if k.Kind != "extra" {
-			s.parents[c.Key] = library
-		}
-	}()
 	if library == "" {
+		held = nil
 		return nil, false, nil
 	}
 	var w any
 	switch t := t.(type) {
 	case *VideoTitle:
-		vk, _ := wire.ParseVideoKey(c.Key)
-		if parent, ok := vk.Parent(); ok {
-			in, err := s.parentLibrary(parent.String())
-			if err != nil || in != library {
-				return nil, false, err
-			}
-		}
 		w, ok = s.videoOut(vk, t, library)
 	case *MusicTitle:
 		w, ok = s.musicOut(t, library)
 	}
 	if !ok {
-		library = ""
+		held = nil
 		e.log.Debug("msfp: a title of the host's catalog has nothing MSFP takes; it isn't sent", "key", c.Key)
 		return nil, false, nil
 	}
 	raw, err := marshal(w)
 	if err != nil {
-		library = ""
+		held = nil
 		e.log.Warn("msfp: a title of the host's catalog couldn't be written; it isn't sent", "key", c.Key, "error", err)
 		return nil, false, nil
 	}
@@ -945,22 +965,22 @@ func localKey(key string) bool {
 	return ok && k.Local()
 }
 
-// parentLibrary is the library an extra's title is sent in to the peer,
-// "" when it isn't sent: noted when the title came before in this
-// answer, else looked up in the host's catalog.
-func (s *sender) parentLibrary(key string) (string, error) {
-	if l, ok := s.parents[key]; ok {
+// heldIn are the host libraries, of those asked, a title is sent to the
+// peer in, none when it isn't sent: noted when the title came before in
+// this answer, else looked up in the host's catalog.
+func (s *sender) heldIn(key string) ([]string, error) {
+	if l, ok := s.held[key]; ok {
 		return l, nil
 	}
 	t, err := s.e.hostTitle(s.ctx, key, s.libs)
 	if err != nil || t == nil {
-		s.parents[key] = ""
-		return "", err
+		s.held[key] = nil
+		return nil, err
 	}
 	if _, _, err := s.title(t); err != nil {
-		return "", err
+		return nil, err
 	}
-	return s.parents[key], nil
+	return s.held[key], nil
 }
 
 // extrasOf are the keys of the extras the host lists under a film, a
@@ -1009,17 +1029,18 @@ func (e *Engine) hostTitle(ctx context.Context, key string, libs []string) (Titl
 // videoTitleWire is a video title as sent (OMLP video 3), its
 // members in the order of the specification's table.
 type videoTitleWire struct {
-	Key       string            `json:"key"`
-	Kind      string            `json:"-"` // the key's: a title carries no kind
-	Library   string            `json:"library"`
-	Copies    []wire.Copy       `json:"copies,omitempty"`
-	Place     *wire.Place       `json:"place,omitempty"`
-	With      []string          `json:"with,omitempty"`
-	IDs       map[string]string `json:"ids,omitempty"`
-	ExtraType string            `json:"extraType,omitempty"`
-	Name      string            `json:"name,omitempty"`
-	Year      int               `json:"year,omitempty"`
-	Image     bool              `json:"image,omitempty"`
+	Key           string            `json:"key"`
+	Kind          string            `json:"-"` // the key's: a title carries no kind
+	Library       string            `json:"library"`
+	Copies        []wire.Copy       `json:"copies,omitempty"`
+	Place         *wire.Place       `json:"place,omitempty"`
+	With          []string          `json:"with,omitempty"`
+	IDs           map[string]string `json:"ids,omitempty"`
+	ExtraType     string            `json:"extraType,omitempty"`
+	Name          string            `json:"name,omitempty"`
+	Year          int               `json:"year,omitempty"`
+	Image         bool              `json:"image,omitempty"`
+	ImageRevision string            `json:"imageRevision,omitempty"`
 }
 
 // videoOut is the host's video title as sent: its copies made ready to
@@ -1034,7 +1055,7 @@ type videoTitleWire struct {
 // keep the host's order, its preference (OMLP video 3.7).
 func (s *sender) videoOut(k wire.VideoKey, t *VideoTitle, library string) (videoTitleWire, bool) {
 	in := videoTitleWire{Key: t.Key, Kind: t.Kind, Library: library, With: t.With, IDs: t.IDs,
-		ExtraType: t.ExtraType, Name: t.Name, Year: t.Year, Image: t.Image}
+		ExtraType: t.ExtraType, Name: t.Name, Year: t.Year, Image: t.Image, ImageRevision: t.ImageRevision}
 	if k.Kind == "extra" {
 		in.Name = "" // an extra carries no name (OMLP video 3.9)
 	}
@@ -1056,7 +1077,7 @@ func (s *sender) videoOut(k wire.VideoKey, t *VideoTitle, library string) (video
 		With: v.With, IDs: v.IDs, ExtraType: v.ExtraType}
 	slices.Sort(w.With)
 	if d := v.Description; d != nil {
-		w.Name, w.Year, w.Image = d.Name, d.Year, d.Image
+		w.Name, w.Year, w.Image, w.ImageRevision = d.Name, d.Year, d.Image, d.ImageRevision
 	}
 	return w, true
 }
@@ -1110,7 +1131,7 @@ func (s *sender) musicOut(t *MusicTitle, library string) (wire.MusicTitle, bool)
 		Date: t.Date, OriginalDate: t.OriginalDate, Genres: t.Genres, Album: t.Album, Disc: t.Disc,
 		Number: t.Number, IDs: t.IDs}
 	if t.Image {
-		w.Image = &t.Image
+		w.Image, w.ImageRevision = &t.Image, t.ImageRevision
 	}
 	if a := s.album(t.Album); t.Kind == "track" && a != nil {
 		// A track's members leave only when they differ from its album's

@@ -304,16 +304,17 @@ func TestDiscoveryOMLP(t *testing.T) {
 // titleOffer and titleRequests): a source of the offer, run with
 // ReadTitlesRequest and TitleFilter.
 func TestTitleRequestVectors(t *testing.T) {
+	type offered struct {
+		Key       string   `json:"key"`
+		Libraries []string `json:"libraries"`
+		Season    *int     `json:"season"`
+		Album     string   `json:"album"`
+		Artists   []string `json:"artists"`
+	}
 	var v struct {
 		Offer struct {
-			Visible []string `json:"visible"`
-			Titles  []struct {
-				Key       string   `json:"key"`
-				Libraries []string `json:"libraries"`
-				Season    *int     `json:"season"`
-				Album     string   `json:"album"`
-				Artists   []string `json:"artists"`
-			} `json:"titles"`
+			Visible []string  `json:"visible"`
+			Titles  []offered `json:"titles"`
 		} `json:"titleOffer"`
 		Requests []struct {
 			Name   string   `json:"name"`
@@ -324,7 +325,7 @@ func TestTitleRequestVectors(t *testing.T) {
 		} `json:"titleRequests"`
 	}
 	readVectors(t, "media/v0/listing.json", &v)
-	if len(v.Requests) != 50 || len(v.Offer.Titles) == 0 {
+	if len(v.Requests) != 57 || len(v.Offer.Titles) == 0 {
 		t.Fatal("not every case read")
 	}
 	type listed struct {
@@ -349,11 +350,25 @@ func TestTitleRequestVectors(t *testing.T) {
 			if !ok || !slices.Contains(c.Parts, k.Part) || ti.Key <= r.After {
 				continue
 			}
-			lib := ""
-			for _, l := range ti.Libraries {
-				if slices.Contains(v.Offer.Visible, l) && (r.Libraries == nil || slices.Contains(r.Libraries, l)) && (lib == "" || l < lib) {
-					lib = l
+			held := func(libs []string) []string {
+				return slices.DeleteFunc(slices.Clone(libs), func(l string) bool {
+					return !slices.Contains(v.Offer.Visible, l) || r.Libraries != nil && !slices.Contains(r.Libraries, l)
+				})
+			}
+			in := held(ti.Libraries)
+			if vk, _ := ParseVideoKey(ti.Key); k.Kind == "extra" {
+				// In a library that holds its title too.
+				parent, _ := vk.Parent()
+				i := slices.IndexFunc(v.Offer.Titles, func(o offered) bool { return o.Key == parent.String() })
+				if i < 0 {
+					continue
 				}
+				with := held(v.Offer.Titles[i].Libraries)
+				in = slices.DeleteFunc(in, func(l string) bool { return !slices.Contains(with, l) })
+			}
+			lib := ""
+			if len(in) > 0 {
+				lib = slices.Min(in)
 			}
 			f := FilterFacts{Key: ti.Key, Album: ti.Album, Artists: ti.Artists}
 			if ti.Season != nil {

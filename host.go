@@ -205,7 +205,9 @@ type Catalog interface {
 	// strictly greater than after, in ascending byte order, at most
 	// limit, each once. A change of anything a title carries, its copies
 	// included (a copy added, gone, or its ETag changed), is a change of
-	// the title: a ChangeLog lists it again.
+	// the title: a ChangeLog lists it again. An extra is sent only in a
+	// library that holds its film, series or season too (OMLP listing
+	// 3.5).
 	Titles(ctx context.Context, libraries []string, after string, limit int) (TitlePage, error)
 }
 
@@ -227,7 +229,9 @@ type ChangeLog interface {
 	// Seq is the change number now.
 	Seq(ctx context.Context) (int64, error)
 	// Changes gives what changed in these libraries after since; it
-	// fails with ErrTooOld when the log no longer goes back that far.
+	// fails with ErrTooOld when the log no longer goes back that far. A
+	// film, a series or a season whose libraries change changes its extras
+	// too: which are sent, and in which library, depends on both.
 	Changes(ctx context.Context, libraries []string, since int64, after string, limit int) (ChangePage, error)
 }
 

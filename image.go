@@ -228,8 +228,10 @@ func (e *Engine) serveImage(w http.ResponseWriter, r *http.Request, ticket, name
 // ticket, checks it (wire.CheckImage) and re-encodes it, so that only
 // its pixels reach this server's people. It gives the image and its
 // format, wire.ImageJPEG or wire.ImagePNG. The host keeps it, marked as
-// the owner's, with the title, and asks again only when the title
-// changes. One image at a time per peer. Errors: ErrNotFound (no such
+// the owner's, with the title and the ImageRevision the title had before
+// this call; it drops it and asks again when the title's ImageRevision is
+// another, appears or disappears, and without one when the title changes
+// (OMLP listing 4.4). One image at a time per peer. Errors: ErrNotFound (no such
 // title kept, none with an image, or the peer's refusal), ErrNotPaired,
 // ErrUncallable, ErrSuspended, ErrNotSupported, ErrUnreachable (an
 // answer or an image refused), ErrRateLimited, ErrBackingOff.

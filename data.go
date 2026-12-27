@@ -110,6 +110,14 @@ type VideoTitle struct {
 	// TitleImage). Ignored on other titles.
 	Year  int  `json:"year,omitempty"`
 	Image bool `json:"image,omitempty"`
+	// ImageRevision, beside Image, is a value of the owner's that changes
+	// whenever the image does: 1 to 64 characters of A–Z a–z 0–9 _ -,
+	// opaque, any other isn't sent (OMLP listing 4.3). It must not tell
+	// what the image is (a digest of its bytes does). Without it, a viewer
+	// learns of a new image only when something else of the title changes.
+	// Of a peer's title: an image kept is fetched again when its
+	// ImageRevision isn't the one it was fetched under.
+	ImageRevision string `json:"imageRevision,omitempty"`
 }
 
 // Place is an episode's place in TMDB's numbering (OMLP video
@@ -196,9 +204,12 @@ type MusicTitle struct {
 	// VideoTitle.Copies: the engine sends the version ID made of it.
 	Copies []wire.MusicCopy `json:"copies,omitempty"`
 	// Image: a local artist or album whose image the owner shares (the
-	// host's Images gives it); ignored on any other title.
-	Image bool              `json:"image,omitempty"`
-	IDs   map[string]string `json:"ids,omitempty"`
+	// host's Images gives it); ignored on any other title. ImageRevision
+	// is as VideoTitle's. A copy's LyricsRevision is the same of its
+	// lyrics: it changes whenever they do (OMLP music 3.3).
+	Image         bool              `json:"image,omitempty"`
+	ImageRevision string            `json:"imageRevision,omitempty"`
+	IDs           map[string]string `json:"ids,omitempty"`
 }
 
 // Common gives the members every title has.

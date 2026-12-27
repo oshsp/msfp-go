@@ -193,7 +193,7 @@ func ReadInstead(body []byte, purpose string) []Instead {
 
 // What a caller tells its viewer of a refused play (PlayRefusalReading).
 const (
-	TellsAskAgain    = "asks again"   // delivery-refused, target-refused: another delivery or targets
+	TellsAskAgain    = "asks again"   // delivery-refused, target-refused: another delivery or targets; playback-stopped: a new requestId
 	TellsNotPlayable = "not playable" // not-playable; any 400, 404 or 500
 	TellsBusy        = "busy now"     // any other 409, 429, 503, an unsigned refusal
 )
@@ -216,7 +216,9 @@ type PlayRefusalReading struct {
 // a 429 and a 503. A 409 is read by its type: delivery-refused and
 // target-refused ask again, not-playable is not playable, any other type
 // (a carrier's, one not known, none, a body that isn't JSON) busy now.
-// Any other refusal is not playable; gone drops the title too.
+// A 410 playback-stopped, whose requestId's playback has ended, asks
+// again, with a new requestId. Any other refusal is not playable; gone
+// drops the title too.
 func ReadPlayRefusal(status int, signed bool, body []byte, purpose string) PlayRefusalReading {
 	typ := ""
 	if tree, err := strictTree(body, true); err == nil {
@@ -237,6 +239,10 @@ func ReadPlayRefusal(status int, signed bool, body []byte, purpose string) PlayR
 		return PlayRefusalReading{Tells: TellsNotPlayable}
 	case status == 409:
 		return busy()
+	case status == 410 && typ == ProblemStopped:
+		// The playback of its requestId has ended: asked again with a new
+		// one.
+		return PlayRefusalReading{Tells: TellsAskAgain}
 	}
 	return PlayRefusalReading{Tells: TellsNotPlayable, DropTitle: status == 404 && typ == ProblemGone}
 }

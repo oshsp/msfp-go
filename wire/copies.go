@@ -467,7 +467,7 @@ func readChapters(v any, duration int64) []CopyChapter {
 		}
 		c := CopyChapter{StartMs: start}
 		if s, ok := o["name"].(string); ok {
-			c.Name = CleanText(s, MaxChapterName)
+			c.Name = CleanName(s, MaxChapterName)
 		}
 		out = append(out, c)
 	}

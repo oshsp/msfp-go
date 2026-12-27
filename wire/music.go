@@ -7,7 +7,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"unicode"
 	"unicode/utf8"
 )
 
@@ -121,25 +120,6 @@ var musicTypeRe = regexp.MustCompile(`^[a-z0-9._/-](?:[a-z0-9 ._/-]{0,30}[a-z0-9
 // 3): kept as it is, known or not; the caller doesn't lowercase.
 func MusicType(s string) bool { return musicTypeRe.MatchString(s) }
 
-// CleanText cleans a peer's text as MSFP core section 9.1 cleans a
-// server's name, cut to max code points: each run of white space one
-// space, other control and format characters removed, both ends trimmed,
-// cut, and trimmed again. Text, never markup: whoever shows it escapes it.
-func CleanText(s string, max int) string {
-	s = strings.Join(strings.FieldsFunc(s, func(r rune) bool { return unicode.Is(unicode.White_Space, r) }), " ")
-	s = strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
-			return -1
-		}
-		return r
-	}, s)
-	s = strings.TrimSpace(s)
-	if r := []rune(s); len(r) > max {
-		s = strings.TrimSpace(string(r[:max]))
-	}
-	return s
-}
-
 // CleanGenres keeps an album's genres as OMLP music 3.2 says: each
 // cleaned, kept when 1 to MaxGenre characters once cleaned (a longer one
 // skipped, not cut) and not a repeat of a kept one compared without
@@ -150,7 +130,7 @@ func CleanGenres(genres []string) []string {
 		if len(out) == MaxGenres {
 			break
 		}
-		g = CleanText(g, len(g))
+		g = CleanName(g, len(g))
 		repeat := slices.ContainsFunc(out, func(k string) bool { return strings.EqualFold(k, g) })
 		if n := utf8.RuneCountInString(g); n >= 1 && n <= MaxGenre && !repeat {
 			out = append(out, g)
@@ -217,24 +197,27 @@ func MusicID(kind, scheme, value string) bool {
 // owning server writes its own titles with it, and reads them back with
 // ReadMusicTitle to send only what a receiver keeps.
 type MusicTitle struct {
-	Key            string            `json:"key"`
-	Kind           string            `json:"-"` // its key's: a title carries no kind
-	Library        string            `json:"library"`
-	Name           string            `json:"name"`
-	Artists        []string          `json:"artists,omitempty"`
-	ArtistNames    string            `json:"artistNames,omitempty"`
-	PrimaryType    string            `json:"primaryType,omitempty"`
-	SecondaryTypes []string          `json:"secondaryTypes,omitempty"`
-	Compilation    *bool             `json:"compilation,omitempty"`
-	Date           string            `json:"date,omitempty"`
-	OriginalDate   string            `json:"originalDate,omitempty"`
-	Genres         []string          `json:"genres,omitempty"`
-	Album          string            `json:"album,omitempty"`
-	Disc           int               `json:"disc,omitempty"`
-	Number         int               `json:"number,omitempty"`
-	Copies         []MusicCopy       `json:"copies,omitempty"` // tracks only, at least one
-	Image          *bool             `json:"image,omitempty"`  // local artists and albums only
-	IDs            map[string]string `json:"ids,omitempty"`
+	Key            string      `json:"key"`
+	Kind           string      `json:"-"` // its key's: a title carries no kind
+	Library        string      `json:"library"`
+	Name           string      `json:"name"`
+	Artists        []string    `json:"artists,omitempty"`
+	ArtistNames    string      `json:"artistNames,omitempty"`
+	PrimaryType    string      `json:"primaryType,omitempty"`
+	SecondaryTypes []string    `json:"secondaryTypes,omitempty"`
+	Compilation    *bool       `json:"compilation,omitempty"`
+	Date           string      `json:"date,omitempty"`
+	OriginalDate   string      `json:"originalDate,omitempty"`
+	Genres         []string    `json:"genres,omitempty"`
+	Album          string      `json:"album,omitempty"`
+	Disc           int         `json:"disc,omitempty"`
+	Number         int         `json:"number,omitempty"`
+	Copies         []MusicCopy `json:"copies,omitempty"` // tracks only, at least one
+	Image          *bool       `json:"image,omitempty"`  // local artists and albums only
+	// ImageRevision, beside an Image that is true, is a value that changes
+	// whenever the image does (OMLP listing 4.3).
+	ImageRevision string            `json:"imageRevision,omitempty"`
+	IDs           map[string]string `json:"ids,omitempty"`
 }
 
 // MusicCopy is a track's copy (OMLP music 3.3). The numbers that are
@@ -256,6 +239,10 @@ type MusicCopy struct {
 	Channels   int         `json:"channels,omitempty"`
 	ReplayGain *ReplayGain `json:"replayGain,omitempty"`
 	Lyrics     string      `json:"lyrics,omitempty"` // plain or synced: the lyrics call gives them
+	// LyricsRevision, beside Lyrics, is a value that changes whenever the
+	// copy's lyrics do: they may live outside its file, whose etag then
+	// stays (OMLP music 3.3).
+	LyricsRevision string `json:"lyricsRevision,omitempty"`
 }
 
 // ReplayGain is a copy's loudness values, to the ReplayGain 2.0
@@ -333,7 +320,7 @@ func ReadMusicTitle(raw json.RawMessage) (MusicTitle, bool) {
 			}
 		}
 		names, _ := musicString(t.ArtistNames)
-		out.ArtistNames = CleanText(names, MaxArtistNames)
+		out.ArtistNames = CleanName(names, MaxArtistNames)
 	}
 	switch k.Kind {
 	case "album":
@@ -380,7 +367,7 @@ func ReadMusicTitle(raw json.RawMessage) (MusicTitle, bool) {
 		}
 	}
 	if k.Local() && k.Kind != "track" {
-		out.Image = musicBool(t.Image)
+		out.Image, out.ImageRevision = musicBool(t.Image), d.ImageRevision
 	}
 	var ids map[string]json.RawMessage // not an object: none; none on local titles
 	if json.Unmarshal(t.IDs, &ids) == nil && !k.Local() {
@@ -459,6 +446,9 @@ func readMusicCopy(raw json.RawMessage) (MusicCopy, bool) {
 	}
 	if l, _ := musicString(o["lyrics"]); l == "plain" || l == "synced" {
 		c.Lyrics = l
+		if v, _ := musicString(o["lyricsRevision"]); ID(v) {
+			c.LyricsRevision = v
+		}
 	}
 	return c, true
 }

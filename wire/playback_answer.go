@@ -329,8 +329,8 @@ type RestartOutcome struct {
 // Restart says whether the bytes of a new playback may follow those of
 // r (OMLP playing 2.7): only for a reading of delivery file, a new
 // play of the same copy (its versionId), purpose and delivery, answered
-// 200 (status) with an answer ReadPlayAnswer keeps, of the same etag,
-// compared byte for byte.
+// 200 (status) with an answer ReadPlayAnswer keeps, of that copy and of
+// the same etag, compared byte for byte.
 func Restart(r Reading, req PlayRequest, status int, answer []byte) RestartOutcome {
 	fail := RestartOutcome{FailRead: true, ReadTitles: true}
 	purpose := func(p string) string {
@@ -344,7 +344,7 @@ func Restart(r Reading, req PlayRequest, status int, answer []byte) RestartOutco
 		return fail
 	}
 	a, err := ReadPlayAnswer(answer, Asked{Purpose: purpose(r.Purpose), Delivery: DeliveryFile})
-	if err != nil || a.Etag != r.Etag {
+	if err != nil || a.Etag != r.Etag || a.VersionID != r.VersionID {
 		fail.StopNew = true
 		return fail
 	}

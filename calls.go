@@ -10,9 +10,11 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptrace"
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/oshsp/msfp-go/wire"
@@ -51,6 +53,11 @@ var errNotHeard = errors.New("an unsigned refusal")
 // refused, or a destination this server refuses (wrapped in
 // ErrUnreachable).
 var errNoConnection = errors.New("couldn't connect")
+
+// errNotSent is an errNoConnection whose request never left: no
+// connection to send it on. Any other may have been heard, its answer
+// lost (Play sends it again).
+var errNotSent = fmt.Errorf("%w", errNoConnection)
 
 // errUnsigned is an answer of 200 not signed by the peer's key; and
 // errNotUnderstood an answer that couldn't be read: coded, too large, not
@@ -158,6 +165,8 @@ func (e *Engine) exchange(ctx context.Context, p *PeerRecord, call string, in, o
 	base := cmp.Or(p.Base, defaultBase)
 	ctx, cancel := context.WithTimeout(ctx, callTimeout)
 	defer cancel()
+	var connected atomic.Bool
+	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{GotConn: func(httptrace.GotConnInfo) { connected.Store(true) }})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.Address+base+call, bytes.NewReader(body))
 	if err != nil {
 		return reply{}, ErrInternal.with(err)
@@ -179,7 +188,11 @@ func (e *Engine) exchange(ctx context.Context, p *PeerRecord, call string, in, o
 		// The client's error quotes the URL: fine here (no ticket in a
 		// federation call's), but kept short. It couldn't connect, as a
 		// hello answer's callsFailed says (MSFP core section 7.5).
-		return reply{}, ErrUnreachable.with(fmt.Errorf("%w: %w", errNoConnection, unwrapURL(err)))
+		why := errNotSent
+		if connected.Load() {
+			why = errNoConnection
+		}
+		return reply{}, ErrUnreachable.with(fmt.Errorf("%w: %w", why, unwrapURL(err)))
 	}
 	defer res.Body.Close()
 	// No content coding (MSFP core section 3): refused like a badly

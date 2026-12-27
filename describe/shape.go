@@ -471,7 +471,7 @@ func chapters(list []Chapter, duration int64) []wire.CopyChapter {
 			continue
 		}
 		c := wire.CopyChapter{StartMs: start}
-		if name := wire.CleanText(ch.Tags.Get("title"), wire.MaxChapterName); name != "" && !looksLikeLocation(name) {
+		if name := wire.CleanName(ch.Tags.Get("title"), wire.MaxChapterName); name != "" && !looksLikeLocation(name) {
 			c.Name = name
 		}
 		out = append(out, c)
