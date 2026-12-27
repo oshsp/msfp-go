@@ -44,8 +44,8 @@ func (e *Error) with(err error) error {
 	return &Error{Code: e.Code, Err: err}
 }
 
-// A peer's refusals, as the engine reports them for calls it makes (MSFP
-// Media base 4, MSFP core section 8.2).
+// A peer's refusals, as the engine reports them for calls it makes (OMLP
+// base 4, MSFP core section 8.2).
 var (
 	// ErrNotFound: no such thing here, or a peer's signed 404 not-found
 	// (no such title, or not paired yet).

@@ -322,8 +322,8 @@ func (e *Engine) Play(ctx context.Context, peer string, req PlayRequest) (Remote
 			return RemotePlayback{}, ErrStreamLimitReached
 		}
 	}
-	// The playback it replaces: named to the peer when it is there (MSFP
-	// Media playing 2.3); one elsewhere is stopped first.
+	// The playback it replaces: named to the peer when it is there (OMLP
+	// playing 2.3); one elsewhere is stopped first.
 	var old *remote
 	if req.Replaces != "" {
 		if old = e.liveRemote(req.Replaces); old != nil && old.peer != p.ID {

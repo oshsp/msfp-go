@@ -341,8 +341,8 @@ type StartRequest struct {
 	Copy      string
 	Title     string
 	AudioOnly bool
-	// Purpose is PurposePlay, PurposeDownload or PurposeScan (MSFP
-	// Media playing 6, MSFP playback section 8): a scan is always of delivery file, and
+	// Purpose is PurposePlay, PurposeDownload or PurposeScan (OMLP
+	// playing 6, MSFP playback section 8): a scan is always of delivery file, and
 	// converts nothing.
 	Purpose string
 	// Delivery is what the viewer's server asked: DeliveryFile (the copy

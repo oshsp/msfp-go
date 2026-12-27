@@ -58,10 +58,12 @@ The only dependency beyond the standard library is
 ## Install
 
 ```sh
-go get github.com/oshsp/msfp-go@v0.14.3
+go get github.com/oshsp/msfp-go@v0.16.0
 ```
 
-It needs the Go version in [go.mod](go.mod) or later.
+It needs the Go version in [go.mod](go.mod) or later. The module moved
+with the organization: v0.15.0 and later are `github.com/oshsp/msfp-go`,
+v0.14.3 and before stay at `github.com/msfp-io/msfp-go`.
 
 ## The minimum
 
@@ -204,8 +206,8 @@ tell; this draft's libraries carry none, so it costs them nothing.
 
 ## Describing files
 
-A host lists each file as a copy: facts in outside vocabularies (MSFP
-Media video 3.2 to 3.6). The `describe` package makes one from a
+A host lists each file as a copy: facts in outside vocabularies (OMLP
+video 3.2 to 3.6). The `describe` package makes one from a
 local file with ffprobe:
 
 ```go
@@ -305,15 +307,17 @@ numbers are its own: the other MSFP engine,
 [msfp-dotnet](https://github.com/oshsp/msfp-dotnet), follows the same
 API design (the spec's api/) and changes with it, but its minor has been
 one behind since v0.9.0, which has no .NET release: msfp-dotnet
-0.11.x-preview is msfp-go 0.12.x, and 0.12.x-preview is 0.13.x. Each
-changelog says what its release matches.
+0.11.x-preview is msfp-go 0.12.x, 0.12.x-preview is 0.13.x and
+0.13.x-preview is 0.14.x. v0.15.0 (the module's move) has no .NET
+release either: 0.14.0-preview is msfp-go 0.16.0. Each changelog says
+what its release matches.
 
 The module's version is separate from the protocol's: from v0.4.0 it
 speaks MSFP version 0, groups included; v0.3.0 and before speak the
 same protocol numbered 1, and the two don't talk. From v0.8.0 it
 speaks version 0 as revised (proposals 16 and 17), which doesn't talk with v0.7.1
-and before either; from v0.10.0, as revised by proposal 19 too (with MSFP
-Media), which doesn't talk with v0.9.0 on every point. Before 1.0, the API may change between minor versions.
+and before either; from v0.10.0, as revised by proposal 19 too (with OMLP),
+which doesn't talk with v0.9.0 on every point. Before 1.0, the API may change between minor versions.
 
 ## Testing
 

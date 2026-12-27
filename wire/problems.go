@@ -62,8 +62,8 @@ func Problem(typ string) (status int, title string, ok bool) {
 	return p.status, p.title, ok
 }
 
-// Temporary says whether a refusal of that type may be retried (MSFP
-// Media base 4: after retryAfter when it carries one); false for a final
+// Temporary says whether a refusal of that type may be retried (OMLP
+// base 4: after retryAfter when it carries one); false for a final
 // one and for a type not listed.
 func Temporary(typ string) bool { return problems[typ].temporary }
 
