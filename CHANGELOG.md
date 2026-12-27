@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.16.0 (2026-12-26): OMLP, formerly MSFP Media
+
+### Changed
+- MSFP Media is renamed OMLP, the Open Media Library Protocol
+  (github.com/oshsp/omlp): `wire.MSFPMediaVersions` is
+  `wire.OMLPVersions`, `wire.Discovery.MSFPMedia` is
+  `wire.Discovery.OMLP`, and the discovery document's `msfpMedia` is
+  `omlp` (MSFP core section 10.1). A peer's `msfpMedia` is ignored, as
+  any unknown member; it was for information only.
+
 ## v0.15.0 (2026-12-26): the module is github.com/oshsp/msfp-go
 
 ### Changed
