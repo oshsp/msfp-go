@@ -58,7 +58,7 @@ The only dependency beyond the standard library is
 ## Install
 
 ```sh
-go get github.com/oshsp/msfp-go@v0.16.0
+go get github.com/oshsp/msfp-go@v0.17.0
 ```
 
 It needs the Go version in [go.mod](go.mod) or later. The module moved
@@ -309,7 +309,8 @@ API design (the spec's api/) and changes with it, but its minor has been
 one behind since v0.9.0, which has no .NET release: msfp-dotnet
 0.11.x-preview is msfp-go 0.12.x, 0.12.x-preview is 0.13.x and
 0.13.x-preview is 0.14.x. v0.15.0 (the module's move) has no .NET
-release either: 0.14.0-preview is msfp-go 0.16.0. Each changelog says
+release either: 0.14.0-preview is msfp-go 0.16.0, and 0.15.0-preview is
+0.17.0. Each changelog says
 what its release matches.
 
 The module's version is separate from the protocol's: from v0.4.0 it
